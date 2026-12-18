@@ -1,7 +1,7 @@
 import type { CellChangeEvent } from "@thefoolspath/gethen-protocol";
 
 import type { GridRow } from "../../contracts/grid-types.js";
-import { createGridColumnarBuffer, createGridWorkerShapeDefinition } from "../../contracts/engine-contract.js";
+import { createGridColumnarBufferInChunks, createGridWorkerShapeDefinition } from "../../contracts/engine-contract.js";
 import { createGridWorkerEngine } from "../../engine/grid-worker-engine.js";
 import type { GridWorkerEngine } from "../../engine/grid-worker-engine.js";
 import type { GridQueryEvent, GridQueryState, GridQueryStatus } from "../../state/grid-query.js";
@@ -1768,23 +1768,37 @@ export function mountVirtualDomGrid<TRow extends GridRow>(
     queryAbort = controller;
     try {
       queryEngine ??= createGridWorkerEngine();
-      const data = createGridColumnarBuffer(sourceRows, allColumns.map((column) => ({
+      const queryColumnIds = new Set([
+        ...normalized.sort.map((descriptor) => descriptor.columnId),
+        ...normalized.filter.map((descriptor) => descriptor.columnId)
+      ]);
+      const data = await createGridColumnarBufferInChunks(sourceRows, allColumns.filter((column) => queryColumnIds.has(column.id)).map((column) => ({
         columnId: column.id,
         storage: column.dataType === "number" ? "float64"
           : column.dataType === "boolean" ? "boolean" : "utf8"
-      })));
+      })), controller.signal);
+      if (destroyed || revision !== queryRevision) return;
       const result = await queryEngine.shape({
         data,
-        definition: createGridWorkerShapeDefinition({ sort: normalized.sort, filter: normalized.filter }),
+        definition: {
+          ...createGridWorkerShapeDefinition({ sort: normalized.sort, filter: normalized.filter }),
+          rowIndexesOnly: true
+        },
         signal: controller.signal
       });
       if (destroyed || revision !== queryRevision) return;
-      const sourceById = new Map(sourceRows.map((row) => [row.id, row]));
-      applyQueryRows(result.rows.map((row) => {
-        const source = sourceById.get(row.id);
-        if (!source) throw new Error(`Worker returned unknown row '${row.id}'.`);
-        return source;
-      }));
+      if (!result.rowIndexes) throw new Error("Worker did not return source-row indexes.");
+      const nextRows: TRow[] = [];
+      for (let start = 0; start < result.rowIndexes.length; start += 4096) {
+        for (let index = start; index < Math.min(start + 4096, result.rowIndexes.length); index += 1) {
+          const source = sourceRows[result.rowIndexes[index]!];
+          if (!source) throw new Error(`Worker returned invalid source-row index '${result.rowIndexes[index]}'.`);
+          nextRows.push(source);
+        }
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        if (destroyed || revision !== queryRevision) return;
+      }
+      applyQueryRows(nextRows);
       appliedQueryState = normalized;
       finishQuery();
     } catch (error) {

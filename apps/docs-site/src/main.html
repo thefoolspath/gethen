@@ -135,6 +135,10 @@
                 <button *ngIf="route.demo === 'theme'" type="button" (click)="applyThemeOverride()">Apply Accent Override</button>
                 <button *ngIf="route.demo === 'clipboard'" type="button" (click)="pasteSample()">Paste Sample</button>
                 <button *ngIf="route.demo === 'readonly'" type="button" (click)="toggleReadOnly()">Toggle Editing</button>
+                <button *ngIf="route.demo === 'grid-table'" type="button" (click)="moveStatusFirst()">Move Status First</button>
+                <button *ngIf="route.demo === 'grid-table'" type="button" (click)="tryMultiSort()">Try Multi-sort</button>
+                <button *ngIf="route.demo === 'grid-table'" type="button" (click)="setFilterPresentation('header-menu')">Header Menu</button>
+                <button *ngIf="route.demo === 'grid-table'" type="button" (click)="setFilterPresentation('filter-row')">Filter Row</button>
                 <button *ngIf="route.demo === 'shaping'" type="button" (click)="runShaping()">Run Shaping</button>
               </div>
             </div>
@@ -156,6 +160,8 @@
                   [clipboard]="config.clipboard"
                   [history]="config.history"
                   [readOnly]="config.readOnly"
+                  [sortingMode]="config.sortingMode"
+                  [filterPresentation]="config.filterPresentation"
                   [frozenRowCount]="config.frozenRowCount"
                   [frozenColumnCount]="config.frozenColumnCount"
                   (selectionChange)="handleSelection($event)"
@@ -165,6 +171,7 @@
                   (layoutChange)="handleLayout($event)"
                   (historyChange)="handleHistory($event)"
                   (editorStateChange)="handleEditorState($event)"
+                  (queryChange)="handleQuery($event)"
                 ></gethen-grid>
               </div>
               <aside class="inspector" aria-label="Example inspector">

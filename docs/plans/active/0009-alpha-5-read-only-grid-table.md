@@ -1,8 +1,8 @@
 # Alpha 5 Read-Only Grid Table Execution Plan
 
-Last reviewed: 2026-11-12.
+Last reviewed: 2026-12-18.
 
-Status: In implementation. A5-01 through A5-04 are implemented and locally verified; A5-05 and A5-06 remain open. Alpha 3, the Alpha 4 engine selection, and the local grid-shell/visual closure are complete. No package is published.
+Status: In implementation. A5-01 through A5-04 are implemented and locally verified. A5-05 integration and documentation are implemented; its release/version task remains open. A5-06 verification is in progress, with the full-capacity performance gate still open. No package is published.
 
 ## Goal
 
@@ -63,18 +63,20 @@ Deliver `0.0.0-alpha.5` by adding a read-only Grid Table mode to the existing Co
 
 ### A5-05 Integration And Documentation
 
-- [ ] Add Angular passthrough, events, and lifecycle coverage for mode, order, sort, and filter state.
-- [ ] Add a deterministic Alpha 5 example to `apps/docs-site/` covering read-only mode, reordering, sorting, and both filter presentations.
-- [ ] Document public APIs, keyboard commands, limitations, accessibility behavior, and compatibility defaults.
+- [x] Add Angular passthrough, events, and lifecycle coverage for mode, order, sort, and filter state.
+- [x] Add a deterministic Alpha 5 example to `apps/docs-site/` covering read-only mode, reordering, sorting, and both filter presentations.
+- [x] Document public APIs, keyboard commands, limitations, accessibility behavior, and compatibility defaults.
 - [ ] Update the roadmap, project state, release notes, and package version only when the implementation and gates are complete.
 
 ### A5-06 Verification And Performance
 
 - [ ] Add focused Core and Angular unit tests for contracts, cleanup, persistence, and invalid input.
-- [ ] Add Chromium scenarios for pointer and keyboard reordering, stable multi-sort, both filter presentations, frozen panes, hidden columns, read-only mutation blocking, and editable-mode compatibility.
-- [ ] Run workspace check, build, unit tests, serialized browser tests, Core public-boundary verification, and package dry-run inspection.
-- [ ] Benchmark read-only and editable modes independently at the accepted 500,000-row capacity, including interaction p95, frame intervals, long tasks, cancellation, and retained memory.
-- [ ] Record hardware, runtime/browser versions, dataset shape, warm-up, iteration count, median, p75/p95, variability, memory, and limitations.
+- [x] Add Chromium scenarios for pointer and keyboard reordering, stable multi-sort, both filter presentations, frozen panes, hidden columns, read-only mutation blocking, and editable-mode compatibility.
+- [x] Run workspace check, build, unit tests, serialized browser tests, Core public-boundary verification, and package dry-run inspection.
+- [x] Benchmark read-only and editable modes independently at the accepted 500,000-row capacity, including interaction p95, frame intervals, long tasks, cancellation, and retained memory.
+- [x] Record hardware, runtime/browser versions, dataset shape, warm-up, iteration count, median, p75/p95, variability, memory, and limitations.
+
+The current local measurement and its open gates are recorded in [ALPHA_5_GRID_TABLE_LOCAL_BENCHMARK.md](../../quality/ALPHA_5_GRID_TABLE_LOCAL_BENCHMARK.md). The performance gate remains open because recorded long tasks exceeded 50 ms and the empty-page browser frame baseline exceeded the provisional absolute frame target. The 500,000-row query, cancellation, and memory observations do not by themselves close A5-06. Workspace check/build, 115 unit tests, 77 serialized Chromium scenarios, a focused Rust/WASM projection parity rerun, public-boundary checks, and package dry-run inspection passed locally.
 
 ## Exit Gate
 

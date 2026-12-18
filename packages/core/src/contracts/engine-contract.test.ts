@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   createGridColumnarBuffer,
+  createGridColumnarBufferInChunks,
   createGridWorkerShapeDefinition,
   decodeGridColumnarBuffer,
   executeGridEngineShapeRequest,
@@ -24,6 +25,50 @@ describe("grid engine columnar contract", () => {
     ]);
     expect(decodeGridColumnarBuffer(buffer)).toEqual(rows);
     expect(getGridColumnarTransferables(buffer)).toHaveLength(10);
+  });
+
+  it("keeps mixed-type columnar values and global row identity across chunk boundaries", async () => {
+    const manyRows = Array.from({ length: 4100 }, (_, index) => ({
+      id: `r${index}`,
+      cells: {
+        amount: index % 7 === 0 ? null : index / 2,
+        active: index % 3 === 0,
+        name: index % 5 === 0 ? "กริด" : "Ada"
+      }
+    }));
+    const columns = [
+      { columnId: "amount", storage: "float64" },
+      { columnId: "active", storage: "boolean" },
+      { columnId: "name", storage: "utf8" }
+    ] as const;
+    const chunked = await createGridColumnarBufferInChunks(manyRows, columns);
+    expect(decodeGridColumnarBuffer(chunked)).toEqual(manyRows);
+    expect(chunked).toEqual(createGridColumnarBuffer(manyRows, columns));
+
+    manyRows[4096]!.id = "r0";
+    await expect(createGridColumnarBufferInChunks(manyRows, columns)).rejects.toThrow(/unique/);
+  });
+
+  it("returns transferable source indexes without changing sort and filter order", () => {
+    const data = createGridColumnarBuffer(rows, [
+      { columnId: "amount", storage: "float64" },
+      { columnId: "active", storage: "boolean" }
+    ]);
+    const definition = createGridWorkerShapeDefinition({
+      sort: [{ columnId: "amount", direction: "desc" }],
+      filter: [{ columnId: "active", operator: "equals", value: true }]
+    });
+    const full = executeGridEngineShapeRequest({ type: "shape", requestId: "full", data, definition });
+    const projected = executeGridEngineShapeRequest({
+      type: "shape", requestId: "projected", data,
+      definition: { ...definition, rowIndexesOnly: true }
+    });
+    expect(projected.rows).toEqual([]);
+    expect(Array.from(projected.rowIndexes ?? [], (index) => data.rowIds[index])).toEqual(full.rows.map((row) => row.id));
+    expect(() => executeGridEngineShapeRequest({
+      type: "shape", requestId: "invalid-projection", data,
+      definition: { ...definition, group: [{ columnId: "active" }], rowIndexesOnly: true }
+    })).toThrow(/full source-row/);
   });
 
   it("executes portable shaping from the columnar boundary", () => {

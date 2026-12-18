@@ -1,8 +1,8 @@
 # Documentation And Demo Site
 
-Last reviewed: 2026-09-01.
+Last reviewed: 2026-12-18.
 
-Status: Phase 1 Alpha documentation playground implemented and locally verified; Phase 2 and Phase 3 remain milestone-owned future work.
+Status: Phase 1 Alpha documentation playground implemented and locally verified; the Alpha 5 Phase 2 example is implemented. Later Phase 2 milestones and Phase 3 remain future work.
 
 ## Goal
 
@@ -114,7 +114,7 @@ Examples must import built workspace packages such as `@thefoolspath/gethen-core
 
 ### Phase 2 - Milestone-Owned Examples
 
-- [ ] Alpha 5 adds read-only Grid Table, header sorting/filtering, and column-reordering examples when those behaviors are implemented.
+- [x] Alpha 5 adds read-only Grid Table, header sorting/filtering, and column-reordering examples when those behaviors are implemented.
 - [ ] Alpha 6 adds Formula Engine syntax, dependency, recalculation, and error examples.
 - [ ] Alpha 7 adds Pivot and field-builder examples, including cardinality limitations.
 - [ ] Beta hardening reviews every example against the frozen public API and removes obsolete experimental labels.

@@ -304,8 +304,10 @@ test("filter row keeps frozen geometry and body ARIA indices", async ({ page }) 
   await expect(filterCell).toHaveAttribute("aria-rowindex", "2");
   await expect(filterCell).toHaveAttribute("aria-colindex", "2");
   await expect(dataCell(page, 0, 0)).toHaveAttribute("aria-rowindex", "3");
-  const lefts = await Promise.all([header, filterCell].map((locator) => locator.evaluate((element) => element.getBoundingClientRect().left)));
-  expect(Math.abs(lefts[0]! - lefts[1]!)).toBeLessThan(2);
+  await expect.poll(async () => {
+    const lefts = await Promise.all([header, filterCell].map((locator) => locator.evaluate((element) => element.getBoundingClientRect().left)));
+    return Math.abs(lefts[0]! - lefts[1]!);
+  }).toBeLessThan(2);
 });
 
 test("Core demo applies multi-sort and filter through one query state", async ({ page }) => {
@@ -842,12 +844,16 @@ test("Alpha 4 Rust/WASM filter and sort match the 10K mixed-type fixture", async
     const typescriptEngine = typescriptCandidate.createTypeScriptWorkerGridEngine();
     const rustEngine = rustCandidate.createRustWasmWorkerGridEngine();
     try {
-      const [typescriptResult, rustResult] = await Promise.all([
+      const [typescriptResult, rustResult, typescriptIndexes, rustIndexes] = await Promise.all([
         typescriptEngine.shape({ data: fixture.data, definition }),
-        rustEngine.shape({ data: createAlpha4MixedTypeFixture("small").data, definition })
+        rustEngine.shape({ data: createAlpha4MixedTypeFixture("small").data, definition }),
+        typescriptEngine.shape({ data: createAlpha4MixedTypeFixture("small").data, definition: { ...definition, rowIndexesOnly: true } }),
+        rustEngine.shape({ data: createAlpha4MixedTypeFixture("small").data, definition: { ...definition, rowIndexesOnly: true } })
       ]);
       return {
         equal: JSON.stringify(typescriptResult) === JSON.stringify(rustResult),
+        projectedEqual: JSON.stringify(Array.from(typescriptIndexes.rowIndexes ?? [])) === JSON.stringify(Array.from(rustIndexes.rowIndexes ?? [])),
+        projectedCount: rustIndexes.rowIndexes?.length,
         filteredRowCount: rustResult.filteredRowCount,
         returnedRowCount: rustResult.rows.length
       };
@@ -856,7 +862,7 @@ test("Alpha 4 Rust/WASM filter and sort match the 10K mixed-type fixture", async
       rustEngine.destroy();
     }
   });
-  expect(parity).toEqual({ equal: true, filteredRowCount: 898, returnedRowCount: 898 });
+  expect(parity).toEqual({ equal: true, projectedEqual: true, projectedCount: 898, filteredRowCount: 898, returnedRowCount: 898 });
 });
 
 test("Alpha 4 Rust/WASM grouping and aggregates match the 10K mixed-type fixture", async ({ page }) => {

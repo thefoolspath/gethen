@@ -48,6 +48,8 @@ The 1,000,000-row primary workload completed but missed responsiveness/cancellat
 
 The local Alpha 5 filter measurement is recorded in [ALPHA_5_FILTER_LOCAL_BENCHMARK.md](ALPHA_5_FILTER_LOCAL_BENCHMARK.md). It is an engine-only A5-04 check and does not replace the A5-06 interaction and memory gates.
 
+The [Alpha 5 Grid Table local measurement](ALPHA_5_GRID_TABLE_LOCAL_BENCHMARK.md) compares read-only and editable modes at 500,000 rows by 50 columns. It records query, interaction, frame, cancellation, and memory evidence. The A5-06 gate remains open because the local run still had tasks above 50 ms and the empty-page frame baseline exceeded the absolute scroll target.
+
 ## Verified Alpha 2 Commands
 
 - `node benchmarks/typescript-reference/alpha2-customization-clipboard.mjs`

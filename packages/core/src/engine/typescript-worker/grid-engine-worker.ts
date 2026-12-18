@@ -3,7 +3,7 @@ import { executeGridEngineShapeRequestInStages } from "../../contracts/engine-co
 
 interface PortableWorkerScope {
   addEventListener(type: "message", listener: (event: MessageEvent<GridEngineWorkerRequest>) => void): void;
-  postMessage(message: GridEngineWorkerResponse): void;
+  postMessage(message: GridEngineWorkerResponse, transfer?: Transferable[]): void;
   readonly importScripts?: unknown;
 }
 
@@ -42,7 +42,10 @@ if (typeof scope.importScripts !== "undefined") {
           yieldControl: yieldToWorkerEventLoop
         });
         if (cancelled.delete(request.requestId)) return;
-        scope.postMessage({ type: "result", requestId: request.requestId, result });
+        scope.postMessage(
+          { type: "result", requestId: request.requestId, result },
+          result.rowIndexes ? [result.rowIndexes.buffer] : []
+        );
       } catch (error) {
         scope.postMessage({
           type: "error",

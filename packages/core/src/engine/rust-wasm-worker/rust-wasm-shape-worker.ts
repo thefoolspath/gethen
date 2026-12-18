@@ -1,4 +1,5 @@
-import type { GridEngineWorkerRequest, GridEngineWorkerResponse } from "../../contracts/engine-contract.js";
+import type { GridEngineWorkerRequest, GridEngineWorkerResponse, GridWorkerShapeResult } from "../../contracts/engine-contract.js";
+import { projectGridEngineResultToRowIndexes } from "../../contracts/engine-contract.js";
 import { prepareRustWasmFilterSortRequest } from "./rust-wasm-filter-sort.js";
 import { executeRustWasmGroupShape } from "./rust-wasm-group-shaping.js";
 import { loadRustWasmKernels } from "./rust-wasm-kernels.js";
@@ -6,7 +7,7 @@ import { loadRustWasmKernels } from "./rust-wasm-kernels.js";
 interface WorkerScope {
   readonly importScripts?: unknown;
   addEventListener(type: "message", listener: (event: MessageEvent<GridEngineWorkerRequest>) => void): void;
-  postMessage(message: GridEngineWorkerResponse): void;
+  postMessage(message: GridEngineWorkerResponse, transfer?: Transferable[]): void;
 }
 
 const scope = globalThis as unknown as WorkerScope;
@@ -68,7 +69,13 @@ if (typeof scope.importScripts !== "undefined") {
             completed: request.data.rowCount,
             total: request.data.rowCount
           });
-          scope.postMessage({ type: "result", requestId: request.requestId, result });
+          const response: GridWorkerShapeResult = request.definition.rowIndexesOnly
+            ? projectGridEngineResultToRowIndexes(request.data, result)
+            : result;
+          scope.postMessage(
+            { type: "result", requestId: request.requestId, result: response },
+            response.rowIndexes ? [response.rowIndexes.buffer] : []
+          );
         }
       } catch (error) {
         scope.postMessage({

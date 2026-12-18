@@ -4,7 +4,7 @@ import { Component, ElementRef, HostListener, ViewChild, computed, signal } from
 import type { OnDestroy } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { gethenDarkTheme, gethenLightTheme } from "@thefoolspath/gethen-core";
-import type { VirtualDomGridTheme } from "@thefoolspath/gethen-core";
+import type { GridFilterPresentation, VirtualDomGridTheme } from "@thefoolspath/gethen-core";
 import { GethenGridComponent } from "@thefoolspath/gethen-angular";
 import type {
   GethenGridCellChange,
@@ -12,6 +12,7 @@ import type {
   GethenGridHistoryChange,
   GethenGridLayoutChange,
   GethenGridPasteResult,
+  GethenGridQueryChange,
   GethenGridSelection,
   GethenGridSelectionRange
 } from "@thefoolspath/gethen-angular";
@@ -260,6 +261,12 @@ export class DocsAppComponent implements OnDestroy {
     this.prependLog(`Layout ${event.reason}`);
   }
 
+  protected handleQuery(event: GethenGridQueryChange): void {
+    if (this.activeRoute()?.demo === "grid-table") {
+      this.prependLog(`Query ${event.state.sort.length} sort / ${event.state.filter.length} filter`);
+    }
+  }
+
   protected handleHistory(event: GethenGridHistoryChange): void {
     if (this.activeRoute()?.demo === "history") {
       this.prependLog(`History ${event.undoCount} undo / ${event.redoCount} redo`);
@@ -278,6 +285,20 @@ export class DocsAppComponent implements OnDestroy {
 
   protected moveStatusFirst(): void {
     this.docsGrid?.reorderColumn("status", 0);
+  }
+
+  protected tryMultiSort(): void {
+    void this.docsGrid?.setQueryState({
+      sort: [{ columnId: "region", direction: "asc" }, { columnId: "total", direction: "desc" }],
+      filter: this.docsGrid.getQueryState()?.filter ?? []
+    });
+  }
+
+  protected setFilterPresentation(presentation: GridFilterPresentation): void {
+    const config = this.demoConfig();
+    if (!config) return;
+    this.demoConfig.set({ ...config, filterPresentation: presentation });
+    this.prependLog(`Filter presentation ${presentation}`);
   }
 
   protected freezePanes(): void {
@@ -346,6 +367,7 @@ export class DocsAppComponent implements OnDestroy {
       case "shaping": return "Core shapes deterministic rows, then the Angular adapter renders the resulting public rows.";
       case "large": return "Scroll deeply in both directions while the Angular adapter owns the mounted grid lifecycle.";
       case "readonly": return "Navigation, selection, copy, layout, summaries, and status remain active. Toggle editing to verify the same mounted grid changes interaction mode.";
+      case "grid-table": return "Move Status First or reorder a header with Alt+Shift+Left/Right. Try Multi-sort, then apply a filter in Header Menu and switch to Filter Row; the query stays active.";
       case "angular": return "This page and its live grid both run inside the Angular documentation application.";
       default: return "Use keyboard and pointer input, then inspect the Angular outputs beside the grid.";
     }

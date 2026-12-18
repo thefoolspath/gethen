@@ -1,9 +1,9 @@
 import type {
   GridColumnarBuffer,
   GridEngineWorkerResponse,
+  GridWorkerShapeResult,
   GridWorkerShapeDefinition
 } from "../contracts/engine-contract.js";
-import type { GridDataShapingResult } from "../shaping/grid-data-shaping.js";
 import { TypeScriptWorkerGridEngine } from "./typescript-worker/typescript-worker-grid-engine.js";
 
 export interface GridWorkerExecutionOptions {
@@ -14,7 +14,7 @@ export interface GridWorkerExecutionOptions {
 }
 
 export interface GridWorkerEngine {
-  shape(options: GridWorkerExecutionOptions): Promise<GridDataShapingResult>;
+  shape(options: GridWorkerExecutionOptions): Promise<GridWorkerShapeResult>;
   destroy(): void;
 }
 

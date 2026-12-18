@@ -67,6 +67,8 @@ Worker scripts and `gethen_engine.wasm` are emitted beside their loaders under t
 directories for local parity and benchmark execution. The production TypeScript Worker keeps the
 same `new URL(..., import.meta.url)` loading behavior after compilation and packaging.
 
+For Alpha 5 Grid Table queries, the DOM renderer prepares only the columns named by sort and filter descriptors in event-loop-sized chunks. The selected Worker returns transferable source-row indexes for this internal renderer path; the renderer resolves those indexes against its original rows, retaining all visible cell values and stable IDs. General `GridWorkerEngine.shape()` requests continue to return hydrated rows unless this internal projection is requested. The Rust/WASM oracle accepts the same projection for parity checks. This does not change the public Grid Table query state or sorting/filtering semantics.
+
 ## Internal Until Stable
 
 Renderer contracts, compute engine contracts, worker message internals, cache internals, editor plugin points, and column storage internals should remain private during alpha.

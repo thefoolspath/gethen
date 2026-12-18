@@ -67,6 +67,13 @@ export interface GridWorkerShapeDefinition {
   readonly aggregate: readonly GridPortableAggregateDescriptor[];
   readonly expandedGroupIds: readonly string[] | "all";
   readonly viewport?: { readonly start: number; readonly count: number };
+  /** Internal source-row projection for a renderer that already owns the full rows. */
+  readonly rowIndexesOnly?: boolean;
+}
+
+export interface GridWorkerShapeResult extends GridDataShapingResult {
+  /** Present only when rowIndexesOnly was requested; rows is then empty. */
+  readonly rowIndexes?: Uint32Array;
 }
 
 export interface GridEngineShapeRequest {
@@ -104,7 +111,7 @@ export type GridEngineWorkerResponse =
   | {
       readonly type: "result";
       readonly requestId: string;
-      readonly result: GridDataShapingResult;
+      readonly result: GridWorkerShapeResult;
     }
   | {
       readonly type: "cancelled";
@@ -136,6 +143,81 @@ export function createGridColumnarBuffer(
     rowIds: rows.map((row) => row.id),
     columns: columns.map((column) => encodeColumn(rows, column))
   };
+}
+
+/** Builds a transferable buffer without holding the browser event loop for the full dataset. */
+export async function createGridColumnarBufferInChunks(
+  rows: readonly GridRow[],
+  columns: readonly GridColumnarInputColumn[],
+  signal?: AbortSignal
+): Promise<GridColumnarBuffer> {
+  if (signal?.aborted) throw new DOMException("Columnar buffer creation was cancelled.", "AbortError");
+  if (rows.length === 0) return createGridColumnarBuffer(rows, columns);
+  const chunkSize = 4096;
+  const chunks: GridColumnarBuffer[] = [];
+  const seenRowIds = new Set<string>();
+  for (let start = 0; start < rows.length; start += chunkSize) {
+    if (signal?.aborted) throw new DOMException("Columnar buffer creation was cancelled.", "AbortError");
+    const chunk = createGridColumnarBuffer(rows.slice(start, start + chunkSize), columns);
+    for (const id of chunk.rowIds) {
+      if (seenRowIds.has(id)) throw new Error(`Columnar row IDs must be non-empty and unique; received '${id}'.`);
+      seenRowIds.add(id);
+    }
+    chunks.push(chunk);
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+  }
+  if (signal?.aborted) throw new DOMException("Columnar buffer creation was cancelled.", "AbortError");
+  const rowIds = new Array<string>(rows.length);
+  let rowOffset = 0;
+  for (const chunk of chunks) {
+    for (const id of chunk.rowIds) rowIds[rowOffset++] = id;
+  }
+  return {
+    rowCount: rows.length,
+    rowIds,
+    columns: columns.map((schema, columnIndex) => combineColumnarChunks(chunks, schema, columnIndex, rows.length))
+  };
+}
+
+function combineColumnarChunks(
+  chunks: readonly GridColumnarBuffer[],
+  schema: GridColumnarInputColumn,
+  columnIndex: number,
+  rowCount: number
+): GridColumnarColumn {
+  const validity = new Uint8Array(rowCount);
+  let rowOffset = 0;
+  if (schema.storage === "float64" || schema.storage === "boolean") {
+    const values = schema.storage === "float64" ? new Float64Array(rowCount) : new Uint8Array(rowCount);
+    for (const chunk of chunks) {
+      const column = chunk.columns[columnIndex]!;
+      if (column.storage !== schema.storage) throw new Error("Columnar chunk storage changed.");
+      validity.set(column.validity, rowOffset);
+      values.set(column.values, rowOffset);
+      rowOffset += chunk.rowCount;
+    }
+    return { columnId: schema.columnId, storage: schema.storage, values, validity } as GridColumnarColumn;
+  }
+  const byteCount = chunks.reduce((total, chunk) => {
+    const column = chunk.columns[columnIndex]!;
+    if (column.storage !== "utf8") throw new Error("Columnar chunk storage changed.");
+    return total + column.bytes.length;
+  }, 0);
+  const offsets = new Uint32Array(rowCount + 1);
+  const bytes = new Uint8Array(byteCount);
+  let byteOffset = 0;
+  for (const chunk of chunks) {
+    const column = chunk.columns[columnIndex]!;
+    if (column.storage !== "utf8") throw new Error("Columnar chunk storage changed.");
+    validity.set(column.validity, rowOffset);
+    bytes.set(column.bytes, byteOffset);
+    for (let index = 1; index < column.offsets.length; index += 1) {
+      offsets[rowOffset + index] = byteOffset + column.offsets[index]!;
+    }
+    rowOffset += chunk.rowCount;
+    byteOffset += column.bytes.length;
+  }
+  return { columnId: schema.columnId, storage: "utf8", validity, offsets, bytes };
 }
 
 export function decodeGridColumnarBuffer(
@@ -173,7 +255,7 @@ export function createGridWorkerShapeDefinition(
   };
 }
 
-export function executeGridEngineShapeRequest(request: GridEngineShapeRequest): GridDataShapingResult {
+export function executeGridEngineShapeRequest(request: GridEngineShapeRequest): GridWorkerShapeResult {
   validateGridEngineShapeRequest(request);
   const computationColumnIds = getComputationColumnIds(request.definition);
   const result = shapeGridData({
@@ -193,7 +275,7 @@ export function executeGridEngineShapeRequest(request: GridEngineShapeRequest): 
 export async function executeGridEngineShapeRequestInStages(
   request: GridEngineShapeRequest,
   options: GridEngineStagedExecutionOptions = {}
-): Promise<GridDataShapingResult> {
+): Promise<GridWorkerShapeResult> {
   validateGridEngineShapeRequest(request);
   const total = request.data.rowCount;
   options.onProgress?.("decode", 0, total);
@@ -225,7 +307,8 @@ export async function executeGridEngineShapeRequestInStages(
 function hydrateGridEngineResult(
   request: GridEngineShapeRequest,
   result: GridDataShapingResult
-): GridDataShapingResult {
+): GridWorkerShapeResult {
+  if (request.definition.rowIndexesOnly) return projectGridEngineResultToRowIndexes(request.data, result);
   const rowIndexes = new Map(request.data.rowIds.map((id, index) => [id, index]));
   return {
     ...result,
@@ -240,6 +323,23 @@ function hydrateGridEngineResult(
           readGridColumnarValue(column, rowIndex)
         ]))
       };
+    })
+  };
+}
+
+export function projectGridEngineResultToRowIndexes(
+  data: GridColumnarBuffer,
+  result: GridDataShapingResult
+): GridWorkerShapeResult {
+  const indexById = new Map(data.rowIds.map((id, index) => [id, index]));
+  return {
+    ...result,
+    rows: [],
+    rowIndexes: Uint32Array.from(result.rows, (row) => {
+      if (row.kind !== "source") throw new Error("Row-index projection cannot include group rows.");
+      const index = indexById.get(row.id);
+      if (index === undefined) throw new Error(`Source row '${row.id}' is missing from the columnar buffer.`);
+      return index;
     })
   };
 }
@@ -345,6 +445,13 @@ export function validateGridEngineShapeRequest(request: GridEngineShapeRequest):
     throw new Error("Grid engine shape requests require a non-empty requestId.");
   }
   validateGridColumnarBuffer(request.data);
+  if (request.definition.rowIndexesOnly !== undefined && typeof request.definition.rowIndexesOnly !== "boolean") {
+    throw new Error("Row-index projection flag must be boolean.");
+  }
+  if (request.definition.rowIndexesOnly && (request.definition.group.length > 0
+    || request.definition.aggregate.length > 0 || request.definition.viewport)) {
+    throw new Error("Row-index projection supports only full source-row sort and filter results.");
+  }
   for (const descriptor of request.definition.sort) {
     if (!isOneOf(descriptor.direction, ["asc", "desc"])) {
       throw new Error("Grid engine sort direction is invalid.");

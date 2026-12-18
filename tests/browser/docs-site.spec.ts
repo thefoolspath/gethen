@@ -119,6 +119,32 @@ test("layout controls emit resize and reorder events", async ({ page }) => {
   await expect(page.locator("#event-log")).toContainText("Layout reorder");
 });
 
+test("Alpha 5 Grid Table keeps query and mount state across filter presentations", async ({ page }) => {
+  await page.goto("/docs/read-only-grid-table");
+  const grid = page.getByRole("grid");
+  await expect(grid).toHaveAttribute("aria-readonly", "true");
+  await grid.evaluate((element) => { element.dataset.mountIdentity = "alpha5"; });
+
+  await page.getByRole("button", { name: "Move Status First" }).click();
+  await expect(page.locator("#event-log")).toContainText("Layout reorder");
+  await page.getByRole("button", { name: "Try Multi-sort" }).click();
+  await expect(page.locator("#event-log")).toContainText("Query 2 sort / 0 filter");
+
+  await page.locator('[role="columnheader"][data-column-id="customer"] [data-gethen-filter-trigger]').click();
+  const panel = page.locator("[data-gethen-filter-panel]");
+  await panel.locator("[data-gethen-filter-value]").fill("Contoso");
+  await panel.locator("[data-gethen-filter-apply]").click();
+  await expect(page.locator("#event-log")).toContainText("Query 2 sort / 1 filter");
+
+  await page.getByRole("button", { name: "Filter Row" }).click();
+  await expect(grid).toHaveAttribute("data-mount-identity", "alpha5");
+  await expect(page.locator('[data-gethen-filter-row] [data-column-id="customer"] [data-gethen-filter-value]')).toHaveValue("Contoso");
+  await expect(page.locator("#event-log")).toContainText("Filter presentation filter-row");
+  await grid.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-gethen-editor='true']")).toHaveCount(0);
+});
+
 test("frozen panes and shaping controls report their advertised operation", async ({ page }) => {
   await page.goto("/docs/frozen-panes");
   await page.getByRole("button", { name: "Freeze 2 × 2" }).click();
@@ -137,13 +163,13 @@ test("Angular setup renders through the built Angular adapter", async ({ page })
   await expect(page.getByRole("columnheader", { name: "Order", exact: true })).toBeVisible();
 });
 
-test("experimental shaping and readonly Grid disclose their boundaries", async ({ page }) => {
+test("experimental shaping and Alpha read-only Grid disclose their boundaries", async ({ page }) => {
   await page.goto("/docs/grouping");
   await expect(page.getByText("Experimental", { exact: true }).first()).toBeVisible();
   await expect(page.locator("#event-log")).toContainText("Mounted 100 rows");
 
   await page.goto("/docs/readonly-preview");
-  await expect(page.getByText("Preview", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Alpha", { exact: true }).first()).toBeVisible();
   await expect(page.getByRole("grid")).toHaveAttribute("aria-readonly", "true");
 });
 

@@ -1,6 +1,5 @@
-import type { GridEngineWorkerRequest, GridEngineWorkerResponse } from "../../contracts/engine-contract.js";
+import type { GridEngineWorkerRequest, GridEngineWorkerResponse, GridWorkerShapeResult } from "../../contracts/engine-contract.js";
 import { getGridColumnarTransferables } from "../../contracts/engine-contract.js";
-import type { GridDataShapingResult } from "../../shaping/grid-data-shaping.js";
 import type { GridWorkerEngine, GridWorkerExecutionOptions } from "../grid-worker-engine.js";
 
 export interface TypeScriptWorkerGridEngineOptions {
@@ -8,7 +7,7 @@ export interface TypeScriptWorkerGridEngineOptions {
 }
 
 interface PendingRequest {
-  readonly resolve: (result: GridDataShapingResult) => void;
+  readonly resolve: (result: GridWorkerShapeResult) => void;
   readonly reject: (error: Error) => void;
   readonly onProgress: GridWorkerExecutionOptions["onProgress"];
   readonly removeAbortListener?: () => void;
@@ -27,7 +26,7 @@ export class TypeScriptWorkerGridEngine implements GridWorkerEngine {
     this.#worker.addEventListener("error", this.handleWorkerError);
   }
 
-  shape(options: GridWorkerExecutionOptions): Promise<GridDataShapingResult> {
+  shape(options: GridWorkerExecutionOptions): Promise<GridWorkerShapeResult> {
     if (this.#disposed) return Promise.reject(new Error("The TypeScript Worker engine is disposed."));
     if (options.signal?.aborted) return Promise.reject(createAbortError());
     const requestId = `shape-${++this.#nextRequestId}`;

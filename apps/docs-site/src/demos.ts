@@ -1,7 +1,8 @@
-import { createGridAggregatePinnedRow, shapeGridData } from "@thefoolspath/gethen-core";
+import { GridSortingMode, createGridAggregatePinnedRow, shapeGridData } from "@thefoolspath/gethen-core";
 import type {
   GridClipboardOptions,
   GridHistoryOptions,
+  GridFilterPresentation,
   GridRow,
   GridStylingOptions,
   VirtualDomGridTheme
@@ -18,6 +19,8 @@ export interface DemoConfig {
   readonly clipboard: GridClipboardOptions | undefined;
   readonly history: GridHistoryOptions | false;
   readonly readOnly: boolean;
+  readonly sortingMode: GridSortingMode;
+  readonly filterPresentation: GridFilterPresentation;
   readonly styling: GridStylingOptions | undefined;
   readonly theme: VirtualDomGridTheme;
   readonly frozenRowCount: number;
@@ -146,7 +149,22 @@ readonly shaped = shapeGridData({
   [columns]="readonlyColumns"
   [rows]="rows"
   [readOnly]="true"
-/>`
+/>`,
+  "grid-table": `import { GridSortingMode } from "@thefoolspath/gethen-angular";
+
+<gethen-grid #grid
+  [columns]="columns" [rows]="rows"
+  [readOnly]="true"
+  [columnReordering]="true"
+  [sortingMode]="GridSortingMode.Multiple"
+  [filterPresentation]="filterPresentation"
+  (layoutChange)="saveLayout($event.state)"
+  (queryChange)="observeQuery($event)"
+/>
+
+// Switch filterPresentation between "header-menu" and "filter-row".
+// Both controls retain the same serializable query state.
+// Drag a header, or focus it and press Alt+Shift+Left/Right to reorder.`
 };
 
 export function codeForDemo(kind: DemoKind): string {
@@ -174,7 +192,9 @@ export function createDemoConfig(kind: DemoKind): DemoConfig {
         ? { enabled: true, pasteMode: "direct-and-dialog", validateBeforeCommit: true, emptyCellValue: null }
         : undefined,
     history: { maxEntries: 100, maxRetainedBytes: 4 * 1024 * 1024 },
-    readOnly: kind === "readonly",
+    readOnly: kind === "readonly" || kind === "grid-table",
+    sortingMode: kind === "grid-table" ? GridSortingMode.Multiple : GridSortingMode.None,
+    filterPresentation: kind === "grid-table" ? "header-menu" : "none",
     styling: kind === "formatting"
       ? {
           getRowClass: ({ rowIndex }) => rowIndex % 2 === 1 ? "docs-alt-row" : undefined,

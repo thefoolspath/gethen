@@ -9,6 +9,7 @@ export type DemoKind =
   | "editing"
   | "formatting"
   | "frozen"
+  | "grid-table"
   | "history"
   | "large"
   | "layout"
@@ -50,14 +51,15 @@ export const routes: readonly DocRoute[] = [
   route("Customization", "custom-editors", "Custom Editors", "Provide a typed editor lifecycle or select a built-in editor definition.", "Custom editors control focus, value extraction, validation, commit, cancellation, and cleanup. This example uses a built-in select editor through the public column definition.", "custom-editor", ["GridCellEditor", "GridCellEditorFactory", "GridBuiltInEditorKind"]),
 
   route("Data Operations", "client-data-source", "Client DataSource", "Load and retain typed client rows through the framework-neutral data boundary.", "The current client DataSource serves in-memory rows. Server DataSource, server protocol, and C# integration are explicitly deferred to the separate 2.0 workstream.", "basic", ["ClientDataSource", "createClientDataSource"]),
-  experimental("sorting", "Sorting", "Apply deterministic stable multi-column ordering to mixed client values.", "Sort descriptors declare the column, direction, comparison type, and null placement. Equal keys retain source order.", ["stableMultiSort", "GridSortDescriptor"]),
-  experimental("filtering", "Filtering", "Filter client rows through a header menu, filter row, or serializable query descriptors.", "Choose filterPresentation: none, header-menu, or filter-row. Press Enter in a value field or Apply in the menu to submit a typed condition. Both controls update the same GridQueryState and preserve sort descriptors. The canonical pipeline filters before sorting, grouping, aggregation, flattening, and viewport slicing.", ["GridFilterPresentation", "GridFilterDescriptor", "GridFilterOperator", "setFilterPresentation", "setQueryState"]),
+  route("Data Operations", "sorting", "Sorting", "Apply deterministic stable multi-column ordering to mixed client values.", "Click two headers to build a multiple sort. Sort descriptors declare the column, direction, comparison type, and null placement. Equal keys retain source order.", "grid-table", ["GridSortingMode", "GridSortDescriptor", "GridQueryState"]),
+  route("Data Operations", "filtering", "Filtering", "Filter client rows through a header menu, filter row, or serializable query descriptors.", "Choose filterPresentation: none, header-menu, or filter-row. Press Enter in a value field or Apply in the menu to submit a typed condition. Both controls update the same GridQueryState and preserve sort descriptors. The canonical pipeline filters before sorting, grouping, aggregation, flattening, and viewport slicing.", "grid-table", ["GridFilterPresentation", "GridFilterDescriptor", "GridFilterOperator", "setFilterPresentation", "setQueryState"]),
   experimental("grouping", "Grouping", "Create deterministic readonly synthetic group rows with provenance.", "Group rows are distinct from source rows and must never enter editing or row-save paths. The production engine selection is still open.", ["GridGroupRow", "GridGroupDescriptor"]),
   experimental("aggregation", "Aggregation", "Calculate built-in count, sum, min, max, and average values.", "Built-in aggregates run in both Worker candidates. Custom reducers remain client-only and are not portable to the Rust/WASM boundary.", ["GridAggregateDescriptor", "GridBuiltInAggregate"]),
 
   route("Examples", "large-client-dataset", "Large Client Dataset", "Exercise virtualization with a deterministic 20,000-row workspace.", "This bounded documentation fixture is large enough for deep-scroll regression checks while keeping page startup appropriate for an interactive guide.", "large", ["mountVirtualDomGrid", "calculateVirtualViewport"]),
   route("Examples", "editable-grid", "Editable Grid", "Combine typed editors, selection, clipboard, and bounded history.", "This scenario demonstrates the primary Alpha editing path from activation through typed commit and local undo.", "editing", ["VirtualDomGridOptions", "GridHistoryOptions"]),
-  preview("readonly-preview", "Readonly Grid", "Preview the Alpha 5 read-only interaction boundary on the existing grid surface.", "The example keeps navigation, selection, copy, layout, frozen panes, summaries, and status available while mutation handlers, editing, paste commits, and history application are disabled."),
+  route("Examples", "read-only-grid-table", "Read-only Grid Table", "Try column reordering, multi-sort, and both filter controls on one read-only grid.", "The same Angular grid keeps its layout and query state when the filter presentation changes. Move a column, sort two headers, then apply a filter through either presentation. Editing and paste mutation remain disabled.", "grid-table", ["GridSortingMode", "GridQueryState", "GridFilterPresentation", "GridLayoutState"]),
+  route("Examples", "readonly-preview", "Readonly Grid", "Use the Alpha 5 read-only interaction boundary on the existing grid surface.", "The example keeps navigation, selection, copy, layout, frozen panes, summaries, and status available while mutation handlers, editing, paste commits, and history application are disabled.", "readonly", ["readOnly", "VirtualDomGridOptions"]),
   route("Examples", "enterprise-style-grid", "Enterprise-Style Grid", "Combine headers, row numbers, pinned summary, status, styling, and layout.", "This example uses the implemented Alpha 4 grid shell and default theme without claiming parity with a commercial grid product.", "theme", ["createGridAggregatePinnedRow", "GridStatusBarOptions"]),
 
   project("roadmap", "Roadmap", "Follow the accepted client-first path through local 1.0 and the deferred Server 2.0 workstream.", "Alpha 5 focuses on read-only Grid Table behavior, Alpha 6 on Formula, Alpha 7 on Pivot, followed by client Beta and 1.0 hardening."),
@@ -91,15 +93,7 @@ function experimental(slug: string, title: string, summary: string, details: str
   return {
     ...route("Data Operations", slug, title, summary, details, "shaping", api),
     stability: "Experimental",
-    limitation: "The canonical behavior is implemented, but end-to-end capacity evidence and the production engine decision remain open."
-  };
-}
-
-function preview(slug: string, title: string, summary: string, details: string): DocRoute {
-  return {
-    ...route("Examples", slug, title, summary, details, "readonly", ["readonly", "VirtualDomGridOptions"]),
-    stability: "Preview",
-    limitation: "This preview is not the Alpha 5 optimized read-only interaction boundary and must not be represented as production-ready."
+    limitation: "The canonical behavior is implemented, but this example does not establish end-to-end capacity for this operation."
   };
 }
 
