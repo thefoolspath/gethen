@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { GridSortingMode, nextHeaderSort, normalizeGridQueryState, parseGridFilterDraft, replaceColumnFilter } from "./grid-query.js";
+import { GridSortingMode, copyGridQueryState, nextHeaderSort, normalizeGridQueryState, parseGridFilterDraft, replaceColumnFilter } from "./grid-query.js";
 
 const columns = [
   { id: "name", dataType: "text" },
@@ -95,5 +95,17 @@ describe("Grid query state", () => {
     expect(replaceColumnFilter(state, "score", number).filter).toEqual([
       { columnId: "name", operator: "contains", value: "A", comparisonType: "text" }, number
     ]);
+  });
+
+  it("copies query descriptors and array values before returning state to a host", () => {
+    const original = normalizeGridQueryState({
+      sort: [{ columnId: "score", direction: "asc" }],
+      filter: [{ columnId: "name", operator: "in", value: ["Ada", "Grace"] }]
+    }, columns);
+    const copy = copyGridQueryState(original);
+    (copy.sort[0] as { direction: string }).direction = "desc";
+    (copy.filter[0]!.value as string[])[0] = "Changed";
+    expect(original.sort[0]?.direction).toBe("asc");
+    expect(original.filter[0]?.value).toEqual(["Ada", "Grace"]);
   });
 });

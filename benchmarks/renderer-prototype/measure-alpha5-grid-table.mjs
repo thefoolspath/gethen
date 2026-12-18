@@ -66,11 +66,13 @@ try {
       globalThis.gc?.();
       const beforeMountHeapBytes = performance.memory?.usedJSHeapSize ?? null;
       const host = document.getElementById("grid-host");
+      const renderSamples = [];
       const mountedAt = performance.now();
       let grid = core.mountVirtualDomGrid(host, {
         columns, rows, readOnly, sortingMode: core.GridSortingMode.Multiple,
         filterPresentation: "filter-row", history: readOnly ? false : { maxEntries: 100 },
-        statusBar: { totalRowCount: rowCount }
+        statusBar: { totalRowCount: rowCount },
+        onRender: ({ renderMs }) => renderSamples.push({ endMs: performance.now(), renderMs })
       });
       const mountMs = performance.now() - mountedAt;
       console.log(`alpha5-benchmark: grid mounted in ${mountMs.toFixed(0)} ms`);
@@ -82,6 +84,7 @@ try {
       await new Promise((resolve) => setTimeout(resolve, 0));
 
       const longTasks = [];
+      const phases = [];
       const observer = new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) longTasks.push({ startMs: entry.startTime, durationMs: entry.duration });
       });
@@ -94,19 +97,25 @@ try {
           sort: [{ columnId: "c1", direction: index % 2 === 0 ? "asc" : "desc" }],
           filter: [{ columnId: "c0", operator: "greaterThan", value: 100 }]
         });
-        queryRuns.push({ warmup: index === 0, startMs: started, elapsedMs: performance.now() - started });
+        const finished = performance.now();
+        phases.push({ name: `query-${index + 1}`, startMs: started, endMs: finished });
+        queryRuns.push({ warmup: index === 0, startMs: started, elapsedMs: finished - started });
         console.log(`alpha5-benchmark: query ${index + 1} completed`);
       }
       if (grid.getQueryState().filter.length !== 1) throw new Error("Filter state was lost.");
 
       const interactionRuns = [];
       grid.element.focus();
+      const interactionStarted = performance.now();
       for (let index = 0; index < 20; index += 1) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
         const started = performance.now();
         grid.element.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
         interactionRuns.push(performance.now() - started);
       }
+      phases.push({ name: "keyboard", startMs: interactionStarted, endMs: performance.now() });
       const frameIntervals = [];
+      const scrollStarted = performance.now();
       await new Promise((resolve) => {
         let last;
         let count = 0;
@@ -121,6 +130,7 @@ try {
         }
         requestAnimationFrame(frame);
       });
+      phases.push({ name: "scroll", startMs: scrollStarted, endMs: performance.now() });
       const peakObservedHeapBytes = performance.memory?.usedJSHeapSize ?? null;
       for (const entry of observer.takeRecords()) longTasks.push({ startMs: entry.startTime, durationMs: entry.duration });
       observer.disconnect();
@@ -136,7 +146,14 @@ try {
         queryRuns,
         interactionMs: summarize(interactionRuns),
         frameIntervalsMs: summarize(frameIntervals),
-        longTasks,
+        renderSamples: renderSamples.map((sample) => ({
+          ...sample,
+          phase: phases.find((phase) => sample.endMs >= phase.startMs && sample.endMs < phase.endMs)?.name ?? "between-phases"
+        })),
+        longTasks: longTasks.map((task) => ({
+          ...task,
+          phase: phases.find((phase) => task.startMs >= phase.startMs && task.startMs < phase.endMs)?.name ?? "between-phases"
+        })),
         longTaskCount: longTasks.filter((task) => task.durationMs > 50).length,
         maxLongTaskMs: Math.max(0, ...longTasks.map((task) => task.durationMs))
       };
@@ -219,7 +236,7 @@ try {
       node: process.version,
       browser: browser.version()
     },
-    method: "One warm-up and three measured query changes per mode; 20 synthetic keyboard events and 120 animation frames. Fixture time is separate from mount and query time.",
+    method: "One warm-up and three measured query changes per mode; 20 synthetic keyboard events paced one per animation frame and 120 scrolling animation frames. Fixture time is separate from mount and query time.",
     scenarios,
     cancellation,
     limitations: [
@@ -227,6 +244,7 @@ try {
       "PerformanceObserver long tasks cover query changes and interactions, excluding fixture construction, mount, and teardown.",
       "Retained memory uses exposed GC and point-in-time JS heap readings, not a heap snapshot.",
       "Keyboard dispatch durations measure synchronous handler work, not end-to-end physical input latency.",
+      "Long-task phases are assigned by task start time; tasks can overlap phase boundaries and include browser work beyond the measured renderer callback.",
       "Cancellation timing starts at the shape request and aborts on the first accepted progress event."
     ]
   }, null, 2)}\n`);

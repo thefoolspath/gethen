@@ -70,13 +70,13 @@ Deliver `0.0.0-alpha.5` by adding a read-only Grid Table mode to the existing Co
 
 ### A5-06 Verification And Performance
 
-- [ ] Add focused Core and Angular unit tests for contracts, cleanup, persistence, and invalid input.
+- [x] Add focused Core and Angular unit tests for contracts, cleanup, persistence, and invalid input.
 - [x] Add Chromium scenarios for pointer and keyboard reordering, stable multi-sort, both filter presentations, frozen panes, hidden columns, read-only mutation blocking, and editable-mode compatibility.
 - [x] Run workspace check, build, unit tests, serialized browser tests, Core public-boundary verification, and package dry-run inspection.
 - [x] Benchmark read-only and editable modes independently at the accepted 500,000-row capacity, including interaction p95, frame intervals, long tasks, cancellation, and retained memory.
 - [x] Record hardware, runtime/browser versions, dataset shape, warm-up, iteration count, median, p75/p95, variability, memory, and limitations.
 
-The current local measurement and its open gates are recorded in [ALPHA_5_GRID_TABLE_LOCAL_BENCHMARK.md](../../quality/ALPHA_5_GRID_TABLE_LOCAL_BENCHMARK.md). The performance gate remains open because recorded long tasks exceeded 50 ms and the empty-page browser frame baseline exceeded the provisional absolute frame target. The 500,000-row query, cancellation, and memory observations do not by themselves close A5-06. Workspace check/build, 115 unit tests, 77 serialized Chromium scenarios, a focused Rust/WASM projection parity rerun, public-boundary checks, and package dry-run inspection passed locally.
+The current local measurement and its open gates are recorded in [ALPHA_5_GRID_TABLE_LOCAL_BENCHMARK.md](../../quality/ALPHA_5_GRID_TABLE_LOCAL_BENCHMARK.md). A follow-up separates long tasks by benchmark phase and paces synthetic keyboard events; long tasks and scroll-frame medians still exceed the accepted gate. The 500,000-row query, cancellation, and memory observations do not by themselves close A5-06. Workspace check/build, 117 unit tests, 77 serialized Chromium scenarios, the earlier focused Rust/WASM projection parity rerun, public-boundary checks, and earlier package dry-run inspection passed locally. No second machine or CI environment is available for an independent frame measurement.
 
 ## Exit Gate
 

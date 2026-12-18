@@ -36,3 +36,20 @@ The Worker cancellation attempt ended with `AbortError`. Acknowledgement after `
 ## Gate status and limits
 
 The implementation and local capacity query complete in both modes. The 500,000-row interaction/performance gate is **open**: the read-only run recorded two tasks above 50 ms, and the editable run recorded one. The absolute 16.7 ms scroll-frame median target cannot be established on this machine because the empty-page baseline was already 17.8 ms. Dispatched keyboard events measure synchronous handler work, not physical input-to-paint latency. The memory values are Chrome point-in-time JS heap readings after exposed GC, not heap snapshots. This is one local headless Chrome run, not cross-hardware release evidence. A5-06 remains open until a suitable environment and the remaining interaction/long-task evidence satisfy the accepted gate or the maintainer explicitly changes that gate.
+
+## Follow-up diagnostic, 2026-12-18
+
+The benchmark now records the phase in which each long task starts and the renderer callback duration. It also dispatches the 20 synthetic keyboard events one per animation frame. The previous unpaced loop combined all 20 events into one browser task, so its long-task maximum cannot identify a single slow key interaction. The follow-up uses the same 500,000 × 50 fixture, one warm-up, three query runs, 120 scroll frames, and installed Chrome; the original table remains the first-run record.
+
+| Follow-up metric | Read-only | Editable |
+| --- | ---: | ---: |
+| Query median, three measured runs | 2,464 ms | 2,310 ms |
+| Paced synthetic key handler p95 | 15.4 ms | 15.8 ms |
+| Empty-page / grid scroll median frame interval | 16.7 / 49.9 ms | 16.7 / 33.4 ms |
+| Long tasks above 50 ms, query / keyboard / scroll | 5 / 3 / 42 | 2 / 4 / 14 |
+| Median renderer callback during scroll | 17.7 ms | 14.0 ms |
+| Retained JS heap above fixture after destroy | 0.53 MB | 0.56 MB |
+
+The read-only measured query runs were 3,650 / 2,464 / 2,398 ms; editable runs were 2,326 / 2,305 / 2,310 ms. The read-only scroll result varied sharply from the earlier run, and the renderer callback accounts for only part of many long tasks. These observations do not establish whether the remaining time is style/layout, GC, system contention, or another browser activity. Phase labels use task start time and can overlap phase boundaries. Both modes still fail the current scroll and long-task gates in this follow-up. No other machine or CI environment is currently available to confirm an absolute frame target independently.
+
+A second independent process with the paced method produced read-only/editable query medians of 2,216/2,153 ms, key-handler p95 of 8.1/7.9 ms, empty-page medians of 17.7/17.9 ms, and grid-scroll medians of 17.7/17.7 ms. It recorded 3/2 tasks above 50 ms, all during query phases; median renderer callbacks during scroll were 8.0/8.4 ms. The large difference between these two paced runs prevents attributing the first run's slow scroll to a stable renderer defect. The second run's empty-page baseline itself exceeds the absolute 16.7 ms target. The A5-06 gate remains open; further performance code changes need a reproducible trace, and the absolute frame gate needs a suitable measurement environment or an explicit maintainer decision.
