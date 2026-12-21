@@ -1,0 +1,123 @@
+<article class="theme-builder" id="overview">
+  <div class="theme-builder-heading">
+    <div>
+      <p class="eyebrow">Gethen · Customization</p>
+      <h1>Theme Builder</h1>
+      <p>Shape a Gethen Grid theme, check each state, then use the generated files in an Angular project.</p>
+    </div>
+    <div class="theme-builder-actions">
+      <div class="theme-builder-preset" role="group" aria-label="Base theme">
+        <button type="button" [class.is-active]="preset() === 'light'" [attr.aria-pressed]="preset() === 'light'" (click)="setPreset('light')">Light</button>
+        <button type="button" [class.is-active]="preset() === 'dark'" [attr.aria-pressed]="preset() === 'dark'" (click)="setPreset('dark')">Dark</button>
+      </div>
+      <input #importInput class="visually-hidden" type="file" accept=".ts,.zip" multiple (change)="readFiles($event)" aria-label="Import theme files">
+      <input #importFolderInput class="visually-hidden" type="file" webkitdirectory multiple (change)="readFiles($event)" aria-label="Import theme folder">
+      <button type="button" class="theme-builder-secondary" (click)="importInput.click()">Import files</button>
+      <button type="button" class="theme-builder-secondary" (click)="importFolderInput.click()">Import folder</button>
+      <button type="button" class="theme-builder-primary" (click)="showExport()">Export theme</button>
+    </div>
+  </div>
+
+  <p class="theme-builder-message" *ngIf="message()" role="status">{{ message() }}</p>
+
+  <section class="theme-builder-import-review" *ngIf="imported() as candidate" aria-labelledby="import-review-title">
+    <div>
+      <p class="eyebrow">Import review</p>
+      <h2 id="import-review-title">Apply {{ candidate.preset }} theme?</h2>
+      <p>{{ importedFileCount() }} files read · {{ importedOverrideCount() }} changed values</p>
+      <p>This replaces the saved {{ candidate.preset }} draft. The other preset stays as it is.</p>
+    </div>
+    <div class="theme-builder-review-actions">
+      <button type="button" class="theme-builder-secondary" (click)="cancelImport()">Cancel</button>
+      <button type="button" class="theme-builder-primary" (click)="applyImport()">Apply imported theme</button>
+    </div>
+  </section>
+
+  <div class="theme-builder-workspace">
+    <aside class="theme-builder-controls" aria-label="Theme values">
+      <div class="theme-builder-controls-top">
+        <div><strong>Theme values</strong><span>{{ fields.length }} controls</span></div>
+        <button type="button" (click)="resetPreset()">Reset preset</button>
+      </div>
+      <label class="theme-builder-search">
+        <span class="visually-hidden">Search theme values</span>
+        <input type="search" placeholder="Search values…" [value]="query()" (input)="search($event)">
+      </label>
+      <div class="theme-builder-groups" role="group" aria-label="Value groups">
+        <button *ngFor="let item of groups" type="button" [class.is-active]="group() === item && !query()" (click)="setGroup(item)">{{ item }}</button>
+      </div>
+      <div class="theme-builder-field-list">
+        <p class="theme-builder-empty" *ngIf="visibleFields().length === 0">No values match this search.</p>
+        <div class="theme-builder-field" *ngFor="let field of visibleFields()">
+          <div class="theme-builder-field-heading">
+            <label [for]="'theme-field-' + field.key">{{ field.label }}</label>
+            <button type="button" [attr.aria-label]="'Reset ' + field.label" (click)="resetField(field)">Reset</button>
+          </div>
+          <div class="theme-builder-field-input">
+            <select *ngIf="field.kind === 'density'; else textField" [id]="'theme-field-' + field.key" [value]="fieldValue(field)" (change)="chooseDensity($event)">
+              <option value="compact">Compact</option><option value="comfortable">Comfortable</option><option value="spacious">Spacious</option>
+            </select>
+            <ng-template #textField>
+              <input *ngIf="field.kind === 'color'" class="theme-builder-colour" type="color" [value]="hexColour(field)" [attr.aria-label]="'Pick ' + field.label" (input)="editField(field, $event)">
+              <input [id]="'theme-field-' + field.key" type="text" spellcheck="false" [value]="fieldValue(field)" (input)="editField(field, $event)" [attr.aria-invalid]="!!fieldError(field)">
+            </ng-template>
+          </div>
+          <small class="theme-builder-field-key">{{ field.key }}</small>
+          <small class="theme-builder-field-error" *ngIf="fieldError(field)">{{ fieldError(field) }}</small>
+        </div>
+      </div>
+    </aside>
+
+    <section class="theme-builder-preview" aria-labelledby="theme-preview-title">
+      <div class="theme-builder-preview-heading">
+        <div><p class="eyebrow">Live Angular grid</p><h2 id="theme-preview-title">Preview</h2></div>
+        <span>{{ preset() === 'dark' ? 'Dark' : 'Light' }} · {{ overrideCount() }} changed values</span>
+      </div>
+      <div class="theme-builder-mode-tabs" role="group" aria-label="Preview state">
+        <button *ngFor="let mode of modes" type="button" [class.is-active]="previewMode() === mode.id" [attr.aria-pressed]="previewMode() === mode.id" (click)="setPreviewMode(mode.id)">{{ mode.label }}</button>
+      </div>
+      <div class="theme-builder-stage" [style.background]="theme().background">
+        <gethen-grid
+          [columns]="config.columns"
+          [rows]="config.rows"
+          [pinnedBottomRows]="config.pinnedBottomRows"
+          [statusBar]="config.statusBar"
+          [rowNumbers]="true"
+          [theme]="theme()"
+        ></gethen-grid>
+      </div>
+      <div class="theme-builder-state-card" aria-label="Selected state theme values">
+        <strong>{{ previewMode() === 'normal' ? 'Grid surfaces' : previewMode() === 'moving' ? 'Column moving' : previewMode() + ' state' }}</strong>
+        <p>Interact with the grid above. The sample below shows the selected state colours.</p>
+        <div class="theme-builder-state-sample" *ngIf="previewMode() !== 'normal'" [style.background]="theme().background" [style.color]="theme().textColor">
+          <span *ngIf="previewMode() === 'selection'" [style.background]="theme().selectionBackground" [style.border-color]="theme().activeCellBorder">Selected cell</span>
+          <span *ngIf="previewMode() === 'editing'" [style.border-color]="theme().editorFocusColor">Editing value</span>
+          <span *ngIf="previewMode() === 'invalid'" [style.border-color]="theme().invalidColor">Invalid value</span>
+          <span *ngIf="previewMode() === 'moving'" [style.background]="theme().columnDragGhostBackground" [style.border-color]="theme().columnDropIndicatorColor">Moving column</span>
+        </div>
+        <div class="theme-builder-token-list">
+          <div *ngFor="let token of previewTokens()">
+            <span class="theme-builder-token-swatch" [style.background]="token.value"></span>
+            <span>{{ token.label }}</span><code>{{ token.value }}</code>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="theme-builder-export" *ngIf="exportOpen()" aria-labelledby="theme-export-title">
+    <div class="theme-builder-export-heading">
+      <div><p class="eyebrow">Ready for Angular</p><h2 id="theme-export-title">Export theme files</h2></div>
+      <div><button type="button" class="theme-builder-secondary" (click)="copyFile()">Copy file</button><button type="button" class="theme-builder-primary" (click)="download()">Download ZIP</button></div>
+    </div>
+    <div class="theme-builder-file-tabs" role="group" aria-label="Export file">
+      <button *ngFor="let name of fileNames()" type="button" [class.is-active]="exportFile() === name" [attr.aria-pressed]="exportFile() === name" (click)="selectExportFile(name)">{{ name }}</button>
+    </div>
+    <pre><code>{{ files()[exportFile()] }}</code></pre>
+  </section>
+
+  <section id="known-limitations" class="theme-builder-limitations" aria-labelledby="theme-limitations-title">
+    <h2 id="theme-limitations-title">Known limitations</h2>
+    <p>Import reads static values and relative imports between selected theme files. Functions, dynamic values, and application code are not evaluated. Imported CSS variables need definitions in the consuming application to render as intended.</p>
+  </section>
+</article>

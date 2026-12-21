@@ -1,4 +1,4 @@
-<div class="site-shell" [class.sidebar-collapsed]="sidebarCollapsed()">
+<div class="site-shell" [class.sidebar-collapsed]="sidebarCollapsed()" [class.theme-builder-route]="activeRoute()?.path === '/docs/theme-builder'">
   <header class="topbar">
     <a class="brand" href="/docs/introduction" (click)="navigate($event, '/docs/introduction')">
       <span class="brand-mark" aria-hidden="true">G</span>
@@ -103,6 +103,8 @@
 
   <main id="main-content" class="content" tabindex="-1">
     <ng-container *ngIf="activeRoute() as route; else notFound">
+      <gethen-theme-builder *ngIf="route.path === '/docs/theme-builder'; else regularDoc"></gethen-theme-builder>
+      <ng-template #regularDoc>
       <article class="doc-page">
         <div class="page-kicker">
           <span class="stability" [ngClass]="'stability-' + route.stability.toLowerCase()">{{ route.stability }}</span>
@@ -119,6 +121,7 @@
         <section id="overview" class="overview" aria-labelledby="overview-title">
           <h2 id="overview-title">Overview</h2>
           <p>{{ route.details }}</p>
+          <a *ngIf="route.path === '/docs/themes'" class="primary-link" href="/docs/theme-builder" (click)="navigate($event, '/docs/theme-builder')">Open Theme Builder <span aria-hidden="true">→</span></a>
         </section>
 
         <ng-container *ngIf="route.demo; else guideContent">
@@ -252,6 +255,7 @@ pnpm run docs
           <div><strong>Project</strong><a href="/docs/roadmap" (click)="navigate($event, '/docs/roadmap')">Roadmap</a><a href="/docs/changelog" (click)="navigate($event, '/docs/changelog')">Changelog</a></div>
         </footer>
       </article>
+      </ng-template>
     </ng-container>
 
     <ng-template #notFound>

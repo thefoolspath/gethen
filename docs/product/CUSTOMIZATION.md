@@ -148,6 +148,10 @@ Pasted formulas, HTML, and other rich content are not executed. Formula-looking 
 
 `GethenGridComponent` accepts `styling`, `theme`, layout, history, and registry inputs and passes normalized behavior to core. `GethenAngularRendererRegistry` supports Angular templates or components; `GethenAngularEditorRegistry` supports editor components implementing the typed lifecycle. Columns select registrations with `angularRenderer` and `angularEditor` keys. Core imports no Angular code.
 
+The documentation site's [Theme Builder](/docs/theme-builder) exposes every current `VirtualDomGridTheme` value for the Light and Dark presets. It previews changes on an Angular Grid, saves separate drafts in browser storage, and exports one theme as connected Angular project files in a ZIP. The generated `theme-values.ts` holds only changed values and `theme.ts` spreads those values over the chosen Gethen preset. The example component and template show how to pass the resulting theme to `<gethen-grid>`.
+
+Import accepts the generated ZIP or selected TypeScript theme files, including a folder of files with relative imports. It reads static string constants, object literals, spreads, and relative references in theme files, then asks for review before replacing a preset draft. Application components and templates are not parsed, and imported code is never executed. Functions and computed theme values are outside the importer; CSS variables supplied by the application need to be defined there. With a theme and no explicit `[rowHeight]`, Angular uses the theme's row geometry; an explicit `[rowHeight]` retains priority.
+
 ## Alpha 3 Editors And Trusted Extensions
 
 Built-in editor definitions support `text`, `number`, `boolean`, `date`, `datetime`, `select`, and `json`. Nullable values commit as `null`; readonly columns cannot activate an editor. JSON is parsed only for validation and remains an inert string in Protocol v1 cell values.

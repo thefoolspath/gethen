@@ -4,9 +4,15 @@ import { extname, join } from "node:path";
 const root = process.cwd();
 const siteSource = join(root, "apps", "docs-site", "src");
 const docsManifest = JSON.parse(readFileSync(join(root, "apps", "docs-site", "package.json"), "utf8"));
-const sourceFiles = readdirSync(siteSource, { withFileTypes: true })
-  .filter((entry) => entry.isFile() && extname(entry.name) === ".ts")
-  .map((entry) => join(siteSource, entry.name));
+function listTypeScriptFiles(directory) {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) return listTypeScriptFiles(path);
+    return entry.isFile() && extname(entry.name) === ".ts" ? [path] : [];
+  });
+}
+
+const sourceFiles = listTypeScriptFiles(siteSource);
 
 const sourceTextByFile = new Map();
 

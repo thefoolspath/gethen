@@ -1,6 +1,36 @@
 import { expect, test } from "@playwright/test";
 
-import { routes } from "../../apps/docs-site/src/docs-data.js";
+import { routes } from "../../apps/docs-site/src/content/docs-data.js";
+
+test("Theme Builder saves preset drafts and imports theme files after review", async ({ page }) => {
+  await page.goto("/docs/theme-builder");
+  await expect(page.getByRole("grid")).toBeVisible();
+
+  await page.getByRole("button", { name: "Layout", exact: true }).click();
+  await page.getByLabel("Row height", { exact: true }).fill("44px");
+  await page.getByRole("button", { name: "Export theme" }).click();
+  await expect(page.locator(".theme-builder-export code")).toContainText("gethenLightTheme");
+  await page.getByRole("button", { name: "theme-values.ts" }).click();
+  await expect(page.locator(".theme-builder-export code")).toContainText('rowHeight: "44px"');
+  await page.reload();
+  await page.getByRole("button", { name: "Layout", exact: true }).click();
+  await expect(page.getByLabel("Row height", { exact: true })).toHaveValue("44px");
+
+  await page.getByRole("button", { name: "Dark", exact: true }).click();
+  await expect(page.getByLabel("Row height", { exact: true })).not.toHaveValue("44px");
+  await page.locator('input[aria-label="Import theme files"]').setInputFiles([
+    { name: "palette.ts", mimeType: "text/typescript", buffer: Buffer.from("export const colour = '#234b3a';") },
+    { name: "theme.ts", mimeType: "text/typescript", buffer: Buffer.from("import { gethenDarkTheme } from '@thefoolspath/gethen-core'; import { colour } from './palette.js'; export const customTheme = { ...gethenDarkTheme, headerBackground: colour };") }
+  ]);
+  await expect(page.getByRole("heading", { name: "Apply dark theme?" })).toBeVisible();
+  await page.getByRole("button", { name: "Apply imported theme" }).click();
+  await page.getByRole("button", { name: "Export theme" }).click();
+  await page.getByRole("button", { name: "theme-values.ts" }).click();
+  await expect(page.locator(".theme-builder-export code")).toContainText('headerBackground: "#234b3a"');
+  await page.getByRole("button", { name: "Light", exact: true }).click();
+  await page.getByRole("button", { name: "Layout", exact: true }).click();
+  await expect(page.getByLabel("Row height", { exact: true })).toHaveValue("44px");
+});
 
 test.describe.configure({ mode: "serial" });
 

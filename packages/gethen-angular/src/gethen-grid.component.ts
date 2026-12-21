@@ -58,7 +58,7 @@ export type GethenGridQueryChange = GridQueryEvent;
 export class GethenGridComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input({ required: true }) columns: readonly GethenAngularGridColumn[] = [];
   @Input({ required: true }) rows: readonly GridRow[] = [];
-  @Input() rowHeight = 32;
+  @Input() rowHeight: number | undefined;
   @Input() columnWidth = 132;
   @Input() styling: GridStylingOptions | undefined;
   @Input() theme: VirtualDomGridTheme | undefined;
@@ -107,6 +107,13 @@ export class GethenGridComponent implements AfterViewInit, OnChanges, OnDestroy 
         (input) => input === "theme" || input === "readOnly" || input === "columnReordering"
           || input === "sortingMode" || input === "queryState" || input === "filterPresentation"
       )) {
+        if (changes["theme"] && themeGeometryChanged(
+          changes["theme"].previousValue as VirtualDomGridTheme | undefined,
+          this.theme
+        )) {
+          this.mountGrid();
+          return;
+        }
         if (changes["theme"]) this.grid.setTheme(this.theme);
         if (changes["readOnly"]) this.grid.setReadOnly(this.readOnly);
         if (changes["columnReordering"]) this.grid.setColumnReordering(this.columnReordering);
@@ -181,7 +188,7 @@ export class GethenGridComponent implements AfterViewInit, OnChanges, OnDestroy 
         ...(this.editorRegistry ? { editorRegistry: this.editorRegistry } : {})
       }),
       rows: this.rows,
-      rowHeight: this.rowHeight,
+      ...(this.rowHeight !== undefined ? { rowHeight: this.rowHeight } : this.theme ? {} : { rowHeight: 32 }),
       columnWidth: this.columnWidth,
       ...(this.styling ? { styling: this.styling } : {}),
       ...(this.theme ? { theme: this.theme } : {}),
@@ -209,4 +216,10 @@ export class GethenGridComponent implements AfterViewInit, OnChanges, OnDestroy 
       onQueryChange: (event) => this.queryChange.emit(event)
     });
   }
+}
+
+const geometryThemeKeys = ["density", "rowHeight", "headerHeight", "rowNumberWidth", "statusHeight"] as const;
+
+function themeGeometryChanged(previous: VirtualDomGridTheme | undefined, current: VirtualDomGridTheme | undefined): boolean {
+  return geometryThemeKeys.some((key) => previous?.[key] !== current?.[key]);
 }
