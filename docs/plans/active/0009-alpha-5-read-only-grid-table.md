@@ -1,8 +1,8 @@
 # Alpha 5 Read-Only Grid Table Execution Plan
 
-Last reviewed: 2026-12-18.
+Last reviewed: 2026-12-21.
 
-Status: In implementation. A5-01 through A5-04 are implemented and locally verified. A5-05 integration and documentation are implemented; its release/version task remains open. A5-06 verification is in progress, with the full-capacity performance gate still open. No package is published.
+Status: In implementation. A5-01 through A5-04 are implemented and locally verified. A5-05 integration and feature documentation are implemented; the pre-release introduction and release/version tasks remain open. A5-06 verification is in progress, with the full-capacity performance gate still open. No package is published.
 
 ## Goal
 
@@ -66,6 +66,7 @@ Deliver `0.0.0-alpha.5` by adding a read-only Grid Table mode to the existing Co
 - [x] Add Angular passthrough, events, and lifecycle coverage for mode, order, sort, and filter state.
 - [x] Add a deterministic Alpha 5 example to `apps/docs-site/` covering read-only mode, reordering, sorting, and both filter presentations.
 - [x] Document public APIs, keyboard commands, limitations, accessibility behavior, and compatibility defaults.
+- [ ] Complete the pre-release README/docs-site introduction, original motion demo, visible live grid, and minimal public-API example specified in [the documentation/demo-site plan](0007-documentation-demo-site.md). Verify the examples and accessibility alternatives against the built packages.
 - [ ] Update the roadmap, project state, release notes, and package version only when the implementation and gates are complete.
 
 ### A5-06 Verification And Performance
@@ -85,6 +86,7 @@ The current local measurement and its open gates are recorded in [ALPHA_5_GRID_T
 - Pointer and keyboard column reordering persist and preserve focus, frozen panes, and hidden-column identity.
 - Sorting is stable and filtering is semantically identical across header-menu and filter-row presentations.
 - Core and Angular public APIs are documented and package boundaries remain clean.
+- The README/docs-site introduction and demos in A5-05 are complete and show only verified Alpha 5 behavior.
 - Relevant check, build, unit, browser, package, accessibility, and performance gates pass at the accepted capacity.
 - Manual NVDA/Chrome may remain deferred during Alpha 5, but must be reported as open and remains mandatory before Beta/1.0.
 - No package is published without a separate maintainer decision.

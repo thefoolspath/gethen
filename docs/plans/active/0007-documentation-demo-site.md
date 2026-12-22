@@ -1,6 +1,6 @@
 # Documentation And Demo Site
 
-Last reviewed: 2026-12-18.
+Last reviewed: 2026-12-21.
 
 Status: Phase 1 Alpha documentation playground implemented and locally verified; the Alpha 5 Phase 2 example is implemented. Later Phase 2 milestones and Phase 3 remain future work.
 
@@ -115,6 +115,9 @@ Examples must import built workspace packages such as `@thefoolspath/gethen-core
 ### Phase 2 - Milestone-Owned Examples
 
 - [x] Alpha 5 adds read-only Grid Table, header sorting/filtering, and column-reordering examples when those behaviors are implemented.
+- [ ] Before the local Alpha 5 release candidate, make the first impression of the docs site and root README show Gethen in use: an original short motion demo of real grid interactions, an immediately visible live grid, and a small copyable getting-started example using the public package API.
+- [ ] Explain beside the example how the application supplies rows and handles changes, while Gethen renders the grid and executes its supported query operations. Show only behavior available in the release candidate; link to the detailed API and limitations.
+- [ ] Give the motion demo an accessible still image or text alternative, respect reduced-motion preferences, and check the landing experience at desktop and narrow widths. Keep demo data deterministic and reuse the existing Alpha 5 example where practical.
 - [ ] Alpha 6 adds Formula Engine syntax, dependency, recalculation, and error examples.
 - [ ] Alpha 7 adds Pivot and field-builder examples, including cardinality limitations.
 - [ ] Beta hardening reviews every example against the frozen public API and removes obsolete experimental labels.
@@ -122,7 +125,7 @@ Examples must import built workspace packages such as `@thefoolspath/gethen-core
 ### Phase 3 - Public Documentation Site
 
 - [x] Establish the Emerald Light/Emerald Dark documentation identity, explicit Grid presets, theme switching, route search, responsive hierarchical navigation, and a desktop page table of contents through the Corporate Identity plan.
-- [ ] Add a dedicated polished marketing landing page.
+- [ ] Expand the Alpha 5 product introduction into a dedicated polished marketing landing page during Beta preparation.
 - [ ] Add API reference generation, version selection, migration guides, SEO metadata, and social previews as separately scoped work.
 - [ ] Decide hosting, custom domain, deployment checks, analytics/privacy boundaries, and release ownership in a dedicated publishing plan.
 
