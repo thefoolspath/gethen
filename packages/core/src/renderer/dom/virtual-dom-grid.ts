@@ -276,8 +276,9 @@ export function mountVirtualDomGrid<TRow extends GridRow>(
   grid.style.width = "100%";
   grid.style.height = "100%";
   grid.style.border = "1px solid var(--gethen-grid-line-color, #d8e0e8)";
-  grid.style.borderRadius = "6px";
-  grid.style.background = "var(--gethen-background, #ffffff)";
+  grid.style.borderRadius = "var(--gethen-border-radius, 6px)";
+  grid.style.background = "var(--gethen-backdrop, var(--gethen-background, #ffffff))";
+  grid.style.backdropFilter = "var(--gethen-surface-blur, none)";
   grid.style.color = "var(--gethen-text-color, #17212b)";
   grid.style.fontFamily = "var(--gethen-font-family, Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif)";
   grid.style.fontSize = "var(--gethen-font-size, 13px)";
@@ -321,6 +322,7 @@ export function mountVirtualDomGrid<TRow extends GridRow>(
   viewport.style.inset = "0 auto auto 0";
   viewport.style.width = spacer.style.width;
   viewport.style.height = spacer.style.height;
+  viewport.style.backdropFilter = "var(--gethen-surface-blur, none)";
 
   grid.append(spacer, viewport, reorderInstructions, reorderLiveRegion, queryLiveRegion, filterPanel);
   container.replaceChildren(grid);

@@ -144,7 +144,7 @@ function configureCellPosition<TRow extends GridRow>(
     color: input.readOnly || column.readonly
       ? "var(--gethen-readonly-text-color, #667085)"
       : "var(--gethen-text-color, #17212b)",
-    background: "var(--gethen-background, transparent)",
+    background: "var(--gethen-cell-background, var(--gethen-background, transparent))",
     fontFamily: "var(--gethen-font-family, inherit)",
     fontSize: "var(--gethen-font-size, inherit)",
     textAlign: column.align ?? "inherit",

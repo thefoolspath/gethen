@@ -1,6 +1,6 @@
 # Project State
 
-Last updated: 2026-12-21.
+Last updated: 2026-12-22.
 
 ## Purpose
 
@@ -16,6 +16,7 @@ The repository currently contains product, architecture, research, ADR, quality,
 
 ## Implemented
 
+- The Theme Builder now offers Default Light/Dark plus public Glass, Paper Ledger, Midnight Aurora, and Precision Mono presets in Light/Dark, with separate browser drafts. Core's optional backdrop, cell-surface, blur, and radius tokens let Glass define its own backdrop and translucent scrolling cells. Solid presets let ordinary cells inherit `background`; Glass links its cell surface to that token, so Builder edits appear immediately in the preview and exported theme. Angular ZIP export references the chosen Core preset and includes only edited values; static theme import recognizes all ten presets. The Export button scrolls to and focuses the generated code panel. Local workspace TypeScript check/build, 126 unit tests, and both package-boundary checks pass. All 22 installed-Chrome docs scenarios passed across focused and remainder runs; the single full-file run timed out in the existing read-only Grid test, which passed on its own. A local 10,000-row by 20-column scroll smoke check using `benchmarks/theme-glass/measure-scroll.mjs` put Glass at 33.3/33.2 ms versus Default 31.5/33.0 ms in two post-change runs for the median two-frame interval. This small check does not establish the Alpha performance gate.
 - The docs site now includes `/docs/theme-builder` with controls for all 28 current `VirtualDomGridTheme` fields, live Angular Grid preview, Light/Dark drafts in local storage, state samples, static multi-file TypeScript theme import with review, and a five-file Angular ZIP export. The importer evaluates only supported static theme expressions and relative file references; no imported code runs. Angular uses theme row geometry when `[rowHeight]` is omitted, while explicit row height remains authoritative.
 - The docs-site source is grouped into `src/app/` (Angular shell), `src/content/` (route metadata), `src/demos/` (fixtures and displayed snippets), and `src/theme-builder/` (Builder UI and import/export helpers). The `src/main.ts` entry point and `/docs/<slug>` URLs remain stable. The package-boundary check scans nested source directories.
 - Alpha 5 A5-05 integrates the Angular read-only, reordering, sort, filter, layout, and query event paths in one docs-site example. The docs route keeps query state and mount identity across filter presentation changes. A5-06 query preparation now yields between columnar chunks and transfers source-row indexes from the Worker, avoiding full-row result transfer for Grid Table queries; the general engine result remains unchanged. The Rust/WASM oracle supports the same internal projection. Core contract tests cover mixed-type chunk parity, row identity, and projected order. The local measurement and remaining limitations are in [ALPHA_5_GRID_TABLE_LOCAL_BENCHMARK.md](../quality/ALPHA_5_GRID_TABLE_LOCAL_BENCHMARK.md).

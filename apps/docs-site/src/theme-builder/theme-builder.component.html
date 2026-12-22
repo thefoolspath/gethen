@@ -6,9 +6,8 @@
       <p>Shape a Gethen Grid theme, check each state, then use the generated files in an Angular project.</p>
     </div>
     <div class="theme-builder-actions">
-      <div class="theme-builder-preset" role="group" aria-label="Base theme">
-        <button type="button" [class.is-active]="preset() === 'light'" [attr.aria-pressed]="preset() === 'light'" (click)="setPreset('light')">Light</button>
-        <button type="button" [class.is-active]="preset() === 'dark'" [attr.aria-pressed]="preset() === 'dark'" (click)="setPreset('dark')">Dark</button>
+      <div class="theme-builder-preset" role="group" aria-label="Theme template">
+        <button *ngFor="let item of presets" type="button" [class.is-active]="preset() === item.id" [attr.aria-pressed]="preset() === item.id" (click)="setPreset(item.id)">{{ item.label }}</button>
       </div>
       <input #importInput class="visually-hidden" type="file" accept=".ts,.zip" multiple (change)="readFiles($event)" aria-label="Import theme files">
       <input #importFolderInput class="visually-hidden" type="file" webkitdirectory multiple (change)="readFiles($event)" aria-label="Import theme folder">
@@ -25,7 +24,7 @@
       <p class="eyebrow">Import review</p>
       <h2 id="import-review-title">Apply {{ candidate.preset }} theme?</h2>
       <p>{{ importedFileCount() }} files read · {{ importedOverrideCount() }} changed values</p>
-      <p>This replaces the saved {{ candidate.preset }} draft. The other preset stays as it is.</p>
+      <p>This replaces the saved {{ candidate.preset }} draft. Other presets stay as they are.</p>
     </div>
     <div class="theme-builder-review-actions">
       <button type="button" class="theme-builder-secondary" (click)="cancelImport()">Cancel</button>
@@ -71,12 +70,12 @@
     <section class="theme-builder-preview" aria-labelledby="theme-preview-title">
       <div class="theme-builder-preview-heading">
         <div><p class="eyebrow">Live Angular grid</p><h2 id="theme-preview-title">Preview</h2></div>
-        <span>{{ preset() === 'dark' ? 'Dark' : 'Light' }} · {{ overrideCount() }} changed values</span>
+        <span>{{ presetLabel(preset()) }} · {{ overrideCount() }} changed values</span>
       </div>
       <div class="theme-builder-mode-tabs" role="group" aria-label="Preview state">
         <button *ngFor="let mode of modes" type="button" [class.is-active]="previewMode() === mode.id" [attr.aria-pressed]="previewMode() === mode.id" (click)="setPreviewMode(mode.id)">{{ mode.label }}</button>
       </div>
-      <div class="theme-builder-stage" [style.background]="theme().background">
+      <div class="theme-builder-stage" [style.background]="theme().backdrop || theme().background">
         <gethen-grid
           [columns]="config.columns"
           [rows]="config.rows"
@@ -105,7 +104,7 @@
     </section>
   </div>
 
-  <section class="theme-builder-export" *ngIf="exportOpen()" aria-labelledby="theme-export-title">
+  <section id="theme-export" class="theme-builder-export" *ngIf="exportOpen()" aria-labelledby="theme-export-title" tabindex="-1">
     <div class="theme-builder-export-heading">
       <div><p class="eyebrow">Ready for Angular</p><h2 id="theme-export-title">Export theme files</h2></div>
       <div><button type="button" class="theme-builder-secondary" (click)="copyFile()">Copy file</button><button type="button" class="theme-builder-primary" (click)="download()">Download ZIP</button></div>
@@ -118,6 +117,6 @@
 
   <section id="known-limitations" class="theme-builder-limitations" aria-labelledby="theme-limitations-title">
     <h2 id="theme-limitations-title">Known limitations</h2>
-    <p>Import reads static values and relative imports between selected theme files. Functions, dynamic values, and application code are not evaluated. Imported CSS variables need definitions in the consuming application to render as intended.</p>
+    <p>Import reads static values and relative imports between selected theme files. Functions, dynamic values, application code, and external CSS resources are not evaluated or loaded. Imported CSS variables need definitions in the consuming application to render as intended.</p>
   </section>
 </article>

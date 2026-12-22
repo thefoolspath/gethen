@@ -94,6 +94,8 @@ export function applyVirtualDomGridTheme(
 ): void {
   const variables: ReadonlyArray<readonly [string, string | undefined]> = [
     ["--gethen-background", theme?.background], ["--gethen-text-color", theme?.textColor],
+    ["--gethen-backdrop", theme?.backdrop], ["--gethen-cell-background", theme?.cellBackground],
+    ["--gethen-surface-blur", theme?.surfaceBlur], ["--gethen-border-radius", theme?.borderRadius],
     ["--gethen-grid-line-color", theme?.gridLineColor], ["--gethen-header-background", theme?.headerBackground],
     ["--gethen-header-text-color", theme?.headerTextColor], ["--gethen-row-number-background", theme?.rowNumberBackground],
     ["--gethen-row-number-text-color", theme?.rowNumberTextColor], ["--gethen-pinned-row-background", theme?.pinnedRowBackground],

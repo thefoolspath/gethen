@@ -61,6 +61,10 @@ The dependency-free default is a modern-enterprise light theme using system font
 
 Core also exports complete opt-in `gethenLightTheme` and `gethenDarkTheme` presets from the public package root. They implement the Emerald Light and Emerald Dark system documented in [CORPORATE_IDENTITY.md](CORPORATE_IDENTITY.md). Presets are readonly and may be extended with object spread:
 
+Eight further public presets provide Glass, Paper Ledger, Midnight Aurora, and Precision Mono in Light and Dark variants. Their names follow `gethen<Style><Light|Dark>Theme`, for example `gethenGlassLightTheme` and `gethenPrecisionMonoDarkTheme`. The original Light and Dark presets remain available as Default Light and Default Dark in the Builder.
+
+The optional `backdrop`, `cellBackground`, `surfaceBlur`, and `borderRadius` tokens control the frame backdrop, ordinary data-cell surface, backdrop blur, and frame radius. Ordinary cells use `background` when `cellBackground` is omitted. Glass presets link their cell surface to `background`, so changing Grid background updates visible cells while preserving the theme-owned gradient and CSS `backdrop-filter`. The grid stays readable when a browser does not support blur. Existing themes can omit these tokens.
+
 ```ts
 import { gethenDarkTheme } from "@thefoolspath/gethen-core";
 
@@ -148,9 +152,9 @@ Pasted formulas, HTML, and other rich content are not executed. Formula-looking 
 
 `GethenGridComponent` accepts `styling`, `theme`, layout, history, and registry inputs and passes normalized behavior to core. `GethenAngularRendererRegistry` supports Angular templates or components; `GethenAngularEditorRegistry` supports editor components implementing the typed lifecycle. Columns select registrations with `angularRenderer` and `angularEditor` keys. Core imports no Angular code.
 
-The documentation site's [Theme Builder](/docs/theme-builder) exposes every current `VirtualDomGridTheme` value for the Light and Dark presets. It previews changes on an Angular Grid, saves separate drafts in browser storage, and exports one theme as connected Angular project files in a ZIP. The generated `theme-values.ts` holds only changed values and `theme.ts` spreads those values over the chosen Gethen preset. The example component and template show how to pass the resulting theme to `<gethen-grid>`.
+The documentation site's [Theme Builder](/docs/theme-builder) exposes every current `VirtualDomGridTheme` value for all ten presets. It previews changes on an Angular Grid, saves a separate draft for each preset in browser storage, and exports one theme as connected Angular project files in a ZIP. The generated `theme-values.ts` holds only changed values and `theme.ts` spreads those values over the chosen Gethen preset. The example component and template show how to pass the resulting theme to `<gethen-grid>`.
 
-Import accepts the generated ZIP or selected TypeScript theme files, including a folder of files with relative imports. It reads static string constants, object literals, spreads, and relative references in theme files, then asks for review before replacing a preset draft. Application components and templates are not parsed, and imported code is never executed. Functions and computed theme values are outside the importer; CSS variables supplied by the application need to be defined there. With a theme and no explicit `[rowHeight]`, Angular uses the theme's row geometry; an explicit `[rowHeight]` retains priority.
+Import accepts the generated ZIP or selected TypeScript theme files, including a folder of files with relative imports. It reads static string constants, object literals, spreads, and relative references in theme files, then asks for review before replacing a preset draft. Application components and templates are not parsed, and imported code is never executed. Functions, computed theme values, and external CSS resources are outside the importer; CSS variables supplied by the application need to be defined there. With a theme and no explicit `[rowHeight]`, Angular uses the theme's row geometry; an explicit `[rowHeight]` retains priority.
 
 ## Alpha 3 Editors And Trusted Extensions
 

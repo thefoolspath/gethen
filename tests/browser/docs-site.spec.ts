@@ -9,6 +9,8 @@ test("Theme Builder saves preset drafts and imports theme files after review", a
   await page.getByRole("button", { name: "Layout", exact: true }).click();
   await page.getByLabel("Row height", { exact: true }).fill("44px");
   await page.getByRole("button", { name: "Export theme" }).click();
+  await expect(page.locator("#theme-export")).toBeInViewport({ ratio: 0.1 });
+  await expect(page.locator("#theme-export")).toBeFocused();
   await expect(page.locator(".theme-builder-export code")).toContainText("gethenLightTheme");
   await page.getByRole("button", { name: "theme-values.ts" }).click();
   await expect(page.locator(".theme-builder-export code")).toContainText('rowHeight: "44px"');
@@ -16,7 +18,7 @@ test("Theme Builder saves preset drafts and imports theme files after review", a
   await page.getByRole("button", { name: "Layout", exact: true }).click();
   await expect(page.getByLabel("Row height", { exact: true })).toHaveValue("44px");
 
-  await page.getByRole("button", { name: "Dark", exact: true }).click();
+  await page.getByRole("button", { name: "Default Dark", exact: true }).click();
   await expect(page.getByLabel("Row height", { exact: true })).not.toHaveValue("44px");
   await page.locator('input[aria-label="Import theme files"]').setInputFiles([
     { name: "palette.ts", mimeType: "text/typescript", buffer: Buffer.from("export const colour = '#234b3a';") },
@@ -27,9 +29,48 @@ test("Theme Builder saves preset drafts and imports theme files after review", a
   await page.getByRole("button", { name: "Export theme" }).click();
   await page.getByRole("button", { name: "theme-values.ts" }).click();
   await expect(page.locator(".theme-builder-export code")).toContainText('headerBackground: "#234b3a"');
-  await page.getByRole("button", { name: "Light", exact: true }).click();
+  await page.getByRole("button", { name: "Default Light", exact: true }).click();
   await page.getByRole("button", { name: "Layout", exact: true }).click();
   await expect(page.getByLabel("Row height", { exact: true })).toHaveValue("44px");
+});
+
+test("Glass presets style visible cells and retain separate drafts", async ({ page }) => {
+  await page.goto("/docs/theme-builder");
+  await page.getByRole("button", { name: "Glass Light", exact: true }).click();
+  const cell = page.locator("[data-row-index][data-column-index]").nth(2);
+  await expect(cell).toBeVisible();
+  expect(await page.locator("[role=grid] > div").nth(1).evaluate((node) => getComputedStyle(node).backdropFilter)).toContain("blur(14px)");
+  expect(await cell.evaluate((node) => getComputedStyle(node).backgroundColor)).toContain("0.54");
+  await page.getByRole("button", { name: "Layout", exact: true }).click();
+  await page.getByLabel("Row height", { exact: true }).fill("45px");
+  await page.getByRole("button", { name: "Glass Dark", exact: true }).click();
+  await expect(page.getByLabel("Row height", { exact: true })).not.toHaveValue("45px");
+  await page.getByRole("button", { name: "Glass Light", exact: true }).click();
+  await expect(page.getByLabel("Row height", { exact: true })).toHaveValue("45px");
+  await page.getByRole("button", { name: "Export theme" }).click();
+  await expect(page.locator(".theme-builder-export code")).toContainText("gethenGlassLightTheme");
+});
+
+test("Grid background updates visible cells immediately for solid and glass presets", async ({ page }) => {
+  await page.goto("/docs/theme-builder");
+  const cell = page.locator("[data-row-index][data-column-index]").nth(2);
+  for (const [preset, initialBackground] of [
+    ["Midnight Aurora Light", "#f8fcff"],
+    ["Glass Light", "rgba(255, 255, 255, 0.54)"]
+  ]) {
+    await page.getByRole("button", { name: preset, exact: true }).click();
+    const background = page.getByLabel("Grid background", { exact: true });
+    await expect(background).toHaveValue(initialBackground);
+    await background.fill("#f4ffcc");
+    await expect(background).toHaveValue("#f4ffcc");
+    await expect.poll(() => cell.evaluate((node) => getComputedStyle(node).backgroundColor))
+      .toBe("rgb(244, 255, 204)");
+  }
+  await page.getByRole("button", { name: "Export theme" }).click();
+  await expect(page.locator(".theme-builder-export code")).toContainText("gethenGlassLightTheme");
+  await page.getByRole("button", { name: "theme-values.ts" }).click();
+  await expect(page.locator(".theme-builder-export code")).toContainText('background: "#f4ffcc"');
+  await expect(page.locator(".theme-builder-export code")).not.toContainText("cellBackground:");
 });
 
 test.describe.configure({ mode: "serial" });

@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import type { VirtualDomGridTheme } from "./grid-customization.js";
-import { gethenDarkTheme, gethenLightTheme } from "./grid-themes.js";
+import {
+  gethenDarkTheme, gethenLightTheme, gethenGlassLightTheme, gethenGlassDarkTheme,
+  gethenPaperLedgerLightTheme, gethenPaperLedgerDarkTheme,
+  gethenMidnightAuroraLightTheme, gethenMidnightAuroraDarkTheme,
+  gethenPrecisionMonoLightTheme, gethenPrecisionMonoDarkTheme
+} from "./grid-themes.js";
 
 const themeKeys = [
   "density",
@@ -52,6 +57,35 @@ describe("official Gethen grid themes", () => {
 
     expect(customized.activeCellBorder).toBe("#ff5a5f");
     expect(gethenDarkTheme.activeCellBorder).toBe("#18D98B");
+  });
+
+  it("provides eight distinct, frozen template variants with complete existing tokens", () => {
+    const templates = [
+      gethenGlassLightTheme, gethenGlassDarkTheme,
+      gethenPaperLedgerLightTheme, gethenPaperLedgerDarkTheme,
+      gethenMidnightAuroraLightTheme, gethenMidnightAuroraDarkTheme,
+      gethenPrecisionMonoLightTheme, gethenPrecisionMonoDarkTheme
+    ];
+    expect(new Set(templates.map((theme) => JSON.stringify(theme))).size).toBe(8);
+    for (const theme of templates) {
+      expect(Object.isFrozen(theme)).toBe(true);
+      for (const key of themeKeys) expect(theme[key], key).toBeTruthy();
+    }
+    expect(gethenGlassLightTheme.backdrop).toContain("gradient");
+    expect(gethenGlassDarkTheme.surfaceBlur).toBe("blur(14px)");
+    expect(gethenGlassLightTheme.cellBackground).toBe("var(--gethen-background)");
+  });
+
+  it("keeps primary text readable on the opaque template surfaces", () => {
+    for (const theme of [
+      gethenPaperLedgerLightTheme, gethenPaperLedgerDarkTheme,
+      gethenMidnightAuroraLightTheme, gethenMidnightAuroraDarkTheme,
+      gethenPrecisionMonoLightTheme, gethenPrecisionMonoDarkTheme
+    ]) {
+      expect(contrast(theme.textColor!, theme.background!)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(theme.headerTextColor!, theme.headerBackground!)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(theme.statusTextColor!, theme.statusBackground!)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it("keeps the accepted Emerald Light and Emerald Dark mappings", () => {

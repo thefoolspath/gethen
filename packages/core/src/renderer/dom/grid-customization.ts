@@ -60,6 +60,10 @@ export interface HeaderClassContext<TRow extends GridRow = GridRow> {
 export interface VirtualDomGridTheme {
   readonly density?: GridDensity;
   readonly background?: string;
+  readonly backdrop?: string;
+  readonly cellBackground?: string;
+  readonly surfaceBlur?: string;
+  readonly borderRadius?: string;
   readonly textColor?: string;
   readonly gridLineColor?: string;
   readonly headerBackground?: string;

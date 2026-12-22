@@ -5,7 +5,7 @@ import type { VirtualDomGridTheme } from "@thefoolspath/gethen-core";
 
 import { createDemoConfig } from "../demos/demo-config.js";
 import {
-  cleanOverrides, presetTheme, resolvedTheme, themeFields, themeGroups, validateThemeValue
+  cleanOverrides, presetTheme, resolvedTheme, themeFields, themeGroups, themePresets, validateThemeValue
 } from "./theme-builder-model.js";
 import type { ThemeField, ThemePreset } from "./theme-builder-model.js";
 import { exportThemeProject, importThemeProject } from "./theme-project.js";
@@ -43,10 +43,11 @@ export class ThemeBuilderComponent {
   protected readonly fields = themeFields;
   protected readonly groups = themeGroups;
   protected readonly modes = previewModes;
+  protected readonly presets = themePresets;
   protected readonly config = createDemoConfig("theme");
   protected readonly preset = signal<ThemePreset>("light");
   protected readonly drafts = signal<Record<ThemePreset, Record<string, string>>>(
-    { light: readDraft("light"), dark: readDraft("dark") }
+    Object.fromEntries(themePresets.map((item) => [item.id, readDraft(item.id)])) as Record<ThemePreset, Record<string, string>>
   );
   protected readonly query = signal("");
   protected readonly group = signal("Colours");
@@ -77,13 +78,21 @@ export class ThemeBuilderComponent {
       : this.previewMode() === "editing" ? ["editorFocusColor", "readonlyTextColor", "textColor"]
       : this.previewMode() === "invalid" ? ["invalidColor", "editorFocusColor", "background"]
       : this.previewMode() === "moving" ? ["columnDragSourceBackground", "columnDragGhostBackground", "columnDropIndicatorColor"]
-      : ["background", "headerBackground", "gridLineColor", "textColor"];
-    return keys.map((key) => ({ label: themeFields.find((field) => field.key === key)?.label ?? key, value: theme[key] ?? "" }));
+      : ["backdrop", "cellBackground", "surfaceBlur", "headerBackground", "textColor"];
+    return keys.map((key) => {
+      const raw = theme[key] ?? "";
+      const value = key === "cellBackground" && raw === "var(--gethen-background)"
+        ? theme.background ?? "" : raw;
+      return { label: themeFields.find((field) => field.key === key)?.label ?? key, value };
+    });
   });
 
   protected setPreset(preset: ThemePreset): void {
     this.preset.set(preset);
     this.pending.set({}); this.errors.set({}); this.imported.set(undefined); this.message.set("");
+  }
+  protected presetLabel(preset: ThemePreset): string {
+    return themePresets.find((item) => item.id === preset)?.label ?? preset;
   }
 
   protected setGroup(group: string): void { this.group.set(group); this.query.set(""); }
@@ -95,8 +104,15 @@ export class ThemeBuilderComponent {
   }
   protected fieldError(field: ThemeField): string | undefined { return this.errors()[field.key]; }
   protected hexColour(field: ThemeField): string {
-    const value = this.fieldValue(field);
-    return /^#[0-9a-fA-F]{6}$/u.test(value) ? value : "#ffffff";
+    const raw = this.fieldValue(field);
+    const value = raw === "var(--gethen-background)" ? this.theme().background ?? "" : raw;
+    if (/^#[0-9a-fA-F]{6}$/u.test(value)) return value;
+    const channels = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,|\))/u.exec(value);
+    if (channels) {
+      return `#${channels.slice(1, 4).map((channel) =>
+        Math.min(255, Number(channel)).toString(16).padStart(2, "0")).join("")}`;
+    }
+    return "#ffffff";
   }
 
   protected editField(field: ThemeField, event: Event): void {
@@ -145,7 +161,16 @@ export class ThemeBuilderComponent {
     this.pending.set({}); this.errors.set({}); this.message.set(`${preset} preset restored.`);
   }
 
-  protected showExport(): void { this.exportOpen.set(true); this.imported.set(undefined); this.message.set(""); }
+  protected showExport(): void {
+    this.exportOpen.set(true);
+    this.imported.set(undefined);
+    this.message.set("");
+    requestAnimationFrame(() => {
+      const panel = document.getElementById("theme-export");
+      panel?.scrollIntoView({ block: "start" });
+      panel?.focus({ preventScroll: true });
+    });
+  }
   protected selectExportFile(name: string): void { this.exportFile.set(name); }
   protected async copyFile(): Promise<void> {
     try {

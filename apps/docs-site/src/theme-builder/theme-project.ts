@@ -1,4 +1,4 @@
-import { cleanOverrides, presetTheme, themeFieldKeys, themeFields, validateThemeValue } from "./theme-builder-model.js";
+import { cleanOverrides, themeFieldKeys, themeFields, themePresets, validateThemeValue } from "./theme-builder-model.js";
 import type { ThemePreset } from "./theme-builder-model.js";
 
 export interface ImportedTheme {
@@ -171,10 +171,11 @@ export function importThemeProject(files: Readonly<Record<string, string>>): Imp
       const binding = module.imports[name];
       if (binding) {
         if (binding.source === "@thefoolspath/gethen-core") {
-          if (binding.exported !== "gethenLightTheme" && binding.exported !== "gethenDarkTheme") {
+          const matchedPreset = themePresets.find((preset) => preset.exportName === binding.exported);
+          if (!matchedPreset) {
             throw new Error(`Unsupported Gethen import '${binding.exported}'.`);
           }
-          const value: Value = { [presetMarker]: binding.exported === "gethenLightTheme" ? "light" : "dark" };
+          const value: Value = { [presetMarker]: matchedPreset.id };
           cache.set(key, value); return value;
         }
         const target = resolvePath(path, binding.source, files);
@@ -242,7 +243,7 @@ export function importThemeProject(files: Readonly<Record<string, string>>): Imp
       const value = resolve(path, name);
       if (typeof value === "string" || typeof value[presetMarker] !== "string") continue;
       const preset = value[presetMarker];
-      if (preset !== "light" && preset !== "dark") throw new Error("Unknown Gethen preset.");
+      if (!themePresets.some((item) => item.id === preset)) throw new Error("Unknown Gethen preset.");
       const overrides: Record<string, string> = {};
       for (const [key, entry] of Object.entries(value)) {
         if (key === presetMarker) continue;
@@ -252,7 +253,7 @@ export function importThemeProject(files: Readonly<Record<string, string>>): Imp
         if (error) throw new Error(`Invalid '${key}': ${error}`);
         overrides[key] = entry;
       }
-      candidates.push({ preset, overrides: cleanOverrides(preset, overrides) });
+      candidates.push({ preset: preset as ThemePreset, overrides: cleanOverrides(preset as ThemePreset, overrides) });
     }
   }
   if (candidates.length !== 1) throw new Error(`Expected one exported Gethen theme; found ${candidates.length}.`);
@@ -262,7 +263,7 @@ export function importThemeProject(files: Readonly<Record<string, string>>): Imp
 export function exportThemeProject(preset: ThemePreset, values: Readonly<Record<string, string>>): Record<string, string> {
   const overrides = cleanOverrides(preset, values);
   const lines = Object.entries(overrides).map(([key, value]) => `  ${key}: ${JSON.stringify(value)},`);
-  const presetName = preset === "dark" ? "gethenDarkTheme" : "gethenLightTheme";
+  const presetName = themePresets.find((item) => item.id === preset)!.exportName;
   return {
     "theme-values.ts": `import type { VirtualDomGridTheme } from "@thefoolspath/gethen-core";\n\nexport const themeOverrides = {\n${lines.join("\n")}${lines.length ? "\n" : ""}} satisfies Partial<VirtualDomGridTheme>;\n`,
     "theme.ts": `import { ${presetName} } from "@thefoolspath/gethen-core";\nimport type { VirtualDomGridTheme } from "@thefoolspath/gethen-core";\nimport { themeOverrides } from "./theme-values.js";\n\nexport const customTheme: VirtualDomGridTheme = {\n  ...${presetName},\n  ...themeOverrides\n};\n`,

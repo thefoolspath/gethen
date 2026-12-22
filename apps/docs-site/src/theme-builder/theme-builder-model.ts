@@ -1,9 +1,26 @@
-import { gethenDarkTheme, gethenLightTheme } from "@thefoolspath/gethen-core";
+import {
+  gethenDarkTheme, gethenLightTheme, gethenGlassLightTheme, gethenGlassDarkTheme,
+  gethenPaperLedgerLightTheme, gethenPaperLedgerDarkTheme,
+  gethenMidnightAuroraLightTheme, gethenMidnightAuroraDarkTheme,
+  gethenPrecisionMonoLightTheme, gethenPrecisionMonoDarkTheme
+} from "@thefoolspath/gethen-core";
 import type { VirtualDomGridTheme } from "@thefoolspath/gethen-core";
 
-export type ThemePreset = "light" | "dark";
+export const themePresets = [
+  { id: "light", label: "Default Light", exportName: "gethenLightTheme" },
+  { id: "dark", label: "Default Dark", exportName: "gethenDarkTheme" },
+  { id: "glass-light", label: "Glass Light", exportName: "gethenGlassLightTheme" },
+  { id: "glass-dark", label: "Glass Dark", exportName: "gethenGlassDarkTheme" },
+  { id: "paper-ledger-light", label: "Paper Ledger Light", exportName: "gethenPaperLedgerLightTheme" },
+  { id: "paper-ledger-dark", label: "Paper Ledger Dark", exportName: "gethenPaperLedgerDarkTheme" },
+  { id: "midnight-aurora-light", label: "Midnight Aurora Light", exportName: "gethenMidnightAuroraLightTheme" },
+  { id: "midnight-aurora-dark", label: "Midnight Aurora Dark", exportName: "gethenMidnightAuroraDarkTheme" },
+  { id: "precision-mono-light", label: "Precision Mono Light", exportName: "gethenPrecisionMonoLightTheme" },
+  { id: "precision-mono-dark", label: "Precision Mono Dark", exportName: "gethenPrecisionMonoDarkTheme" }
+] as const;
+export type ThemePreset = typeof themePresets[number]["id"];
 export type ThemeFieldKey = keyof VirtualDomGridTheme;
-export type ThemeFieldKind = "color" | "length" | "padding" | "font" | "density";
+export type ThemeFieldKind = "color" | "background" | "filter" | "length" | "padding" | "font" | "density";
 
 export interface ThemeField {
   readonly key: ThemeFieldKey;
@@ -18,6 +35,10 @@ const field = (key: ThemeFieldKey, label: string, group: string, kind: ThemeFiel
 export const themeFields: readonly ThemeField[] = [
   field("density", "Density", "Layout", "density"),
   field("background", "Grid background", "Colours", "color"),
+  field("backdrop", "Grid backdrop", "Surfaces", "background"),
+  field("cellBackground", "Cell background", "Surfaces", "color"),
+  field("surfaceBlur", "Surface blur", "Surfaces", "filter"),
+  field("borderRadius", "Frame radius", "Surfaces", "length"),
   field("textColor", "Text", "Colours", "color"),
   field("gridLineColor", "Grid lines", "Colours", "color"),
   field("headerBackground", "Header background", "Headers", "color"),
@@ -49,21 +70,30 @@ export const themeFields: readonly ThemeField[] = [
 export const themeGroups = [...new Set(themeFields.map((item) => item.group))];
 export const themeFieldKeys = new Set<string>(themeFields.map((item) => item.key));
 
-export function presetTheme(preset: ThemePreset): Readonly<VirtualDomGridTheme> {
-  return preset === "dark" ? gethenDarkTheme : gethenLightTheme;
-}
+const presetThemes: Record<ThemePreset, Readonly<VirtualDomGridTheme>> = {
+  light: gethenLightTheme, dark: gethenDarkTheme,
+  "glass-light": gethenGlassLightTheme, "glass-dark": gethenGlassDarkTheme,
+  "paper-ledger-light": gethenPaperLedgerLightTheme, "paper-ledger-dark": gethenPaperLedgerDarkTheme,
+  "midnight-aurora-light": gethenMidnightAuroraLightTheme, "midnight-aurora-dark": gethenMidnightAuroraDarkTheme,
+  "precision-mono-light": gethenPrecisionMonoLightTheme, "precision-mono-dark": gethenPrecisionMonoDarkTheme
+};
+export function presetTheme(preset: ThemePreset): Readonly<VirtualDomGridTheme> { return presetThemes[preset]; }
 
 export function validateThemeValue(field: ThemeField, value: string): string | undefined {
   const trimmed = value.trim();
   if (!trimmed) return "Enter a value.";
   if (trimmed.length > 240) return "Value is too long.";
+  if (/\b(?:url|image-set)\s*\(/iu.test(trimmed)) return "External resources are not supported.";
   if (field.kind === "density") {
     return ["compact", "comfortable", "spacious"].includes(trimmed) ? undefined : "Choose a supported density.";
   }
   const property = field.kind === "color" ? "color"
+    : field.kind === "background" ? "background"
+    : field.kind === "filter" ? "backdrop-filter"
     : field.kind === "padding" ? "padding"
     : field.kind === "font" ? "font-family"
-    : field.key === "fontSize" ? "font-size" : "height";
+    : field.key === "fontSize" ? "font-size"
+    : field.key === "borderRadius" ? "border-radius" : "height";
   if (typeof CSS !== "undefined" && !CSS.supports(property, trimmed)) return "Enter a valid CSS value.";
   if (/[;{}<>]/u.test(trimmed)) return "This value contains unsupported characters.";
   return undefined;

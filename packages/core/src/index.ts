@@ -19,7 +19,15 @@ export {
 
 export {
   gethenDarkTheme,
-  gethenLightTheme
+  gethenLightTheme,
+  gethenGlassLightTheme,
+  gethenGlassDarkTheme,
+  gethenPaperLedgerLightTheme,
+  gethenPaperLedgerDarkTheme,
+  gethenMidnightAuroraLightTheme,
+  gethenMidnightAuroraDarkTheme,
+  gethenPrecisionMonoLightTheme,
+  gethenPrecisionMonoDarkTheme
 } from "./renderer/dom/grid-themes.js";
 
 export {

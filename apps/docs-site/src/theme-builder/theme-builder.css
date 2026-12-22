@@ -8,7 +8,7 @@
 .theme-builder-heading p:last-child { max-width: 610px; margin: 0; color: var(--ci-muted); font-size: 14px; line-height: 1.55; }
 .theme-builder-actions, .theme-builder-review-actions, .theme-builder-export-heading > div:last-child { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .theme-builder-actions { justify-content: flex-end; }
-.theme-builder-preset { display: flex; padding: 3px; border: 1px solid var(--ci-border); border-radius: 8px; background: var(--ci-surface); }
+.theme-builder-preset { display: flex; flex-wrap: wrap; max-width: 650px; gap: 2px; padding: 3px; border: 1px solid var(--ci-border); border-radius: 8px; background: var(--ci-surface); }
 .theme-builder-preset button, .theme-builder-secondary, .theme-builder-primary { min-height: 36px; padding: 7px 13px; border: 1px solid var(--ci-border); border-radius: 7px; background: var(--ci-surface); font-size: 12px; font-weight: 750; }
 .theme-builder-preset button { border-color: transparent; }
 .theme-builder-preset button.is-active { color: #fff; background: var(--ci-primary); }
@@ -58,7 +58,7 @@
 .theme-builder-import-review { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .theme-builder-import-review h2 { margin: 2px 0 6px; font-size: 18px; }
 .theme-builder-import-review p { margin: 4px 0; color: var(--ci-muted); font-size: 12px; }
-.theme-builder-export { margin-top: 16px; }
+.theme-builder-export { margin-top: 16px; scroll-margin-top: 84px; }
 .theme-builder-export pre { max-height: 460px; overflow: auto; margin: 0; padding: 16px; border-radius: 7px; color: var(--ci-code-text); background: var(--ci-code); font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
 .theme-builder-limitations { margin: 20px 0; color: var(--ci-muted); font-size: 12px; }
 .theme-builder-limitations h2 { color: var(--ci-text); font-size: 15px; }
