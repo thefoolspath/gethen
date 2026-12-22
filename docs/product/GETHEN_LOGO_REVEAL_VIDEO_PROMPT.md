@@ -184,7 +184,7 @@ Sound timing:
 Append this when the video model supports a separate negative prompt:
 
 ```text
-text, misspelled words, captions, watermark, signature, TikTok interface, people, hands, devices, office, physical mockup, spreadsheet document, Excel logo, green X, Microsoft branding, AG Grid branding, QR code, pixel-art game icon, maze, power button, speech bubble, camera focus icon, crop icon, cube, open box, database cylinder, eye, snowflake, mountain, planet, compass, infinity symbol, chain link, recycling symbol, neural network, AI sparkle, magic, fantasy, cyberpunk, hologram HUD, rainbow, excessive gradient, heavy glow, lens flare, particles, smoke, liquid morph, glitch, camera spin, zoom burst, elastic bounce, shaky edges, tiny grid lines, overly complex geometry, illegible logo, extra letters
+text, misspelled words, captions, watermark, signature, TikTok interface, people, hands, devices, office, physical mockup, spreadsheet document, Excel logo, green X, Microsoft branding, third-party grid branding, QR code, pixel-art game icon, maze, power button, speech bubble, camera focus icon, crop icon, cube, open box, database cylinder, eye, snowflake, mountain, planet, compass, infinity symbol, chain link, recycling symbol, neural network, AI sparkle, magic, fantasy, cyberpunk, hologram HUD, rainbow, excessive gradient, heavy glow, lens flare, particles, smoke, liquid morph, glitch, camera spin, zoom burst, elastic bounce, shaky edges, tiny grid lines, overly complex geometry, illegible logo, extra letters
 ```
 
 ## Alternate Emerald Light Version

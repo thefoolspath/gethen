@@ -1,6 +1,6 @@
 # Product Scope
 
-Gethen is planned as an MIT-licensed full-stack data grid ecosystem for large, editable, queryable datasets. The differentiator is not that `alpha.1` matches Excel or AG Grid feature-for-feature; it is that the architecture can grow into advanced spreadsheet and analytical features without moving core capabilities behind an enterprise license.
+Gethen is planned as an MIT-licensed full-stack data grid ecosystem for large, editable, queryable datasets. The differentiator is not that `alpha.1` matches Excel or mature data-grid products feature-for-feature; it is that the architecture can grow into advanced spreadsheet and analytical features without moving core capabilities behind an enterprise license.
 
 ## Product Identity
 
@@ -43,4 +43,4 @@ Avoid vague claims like "supports millions of rows." Prefer scenario claims such
 
 ## Competitor Posture
 
-Use public documentation and behavior only. Do not copy AG Grid Enterprise source, Handsontable source without license review, proprietary Excel behavior, or copyrighted documentation. Gethen should compete through licensing, architecture, performance transparency, and developer experience.
+Use public documentation and behavior only. Do not copy third-party source without license review, proprietary Excel behavior, or copyrighted documentation. Gethen should compete through licensing, architecture, performance transparency, and developer experience.

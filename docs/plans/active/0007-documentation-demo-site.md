@@ -6,7 +6,7 @@ Status: Phase 1 Alpha documentation playground implemented and locally verified;
 
 ## Goal
 
-Build a Gethen documentation and interactive-demo site with persistent sidebar navigation, similar in purpose to the AG Grid and Angular Material documentation sites. Start with a small development-facing documentation playground, grow it with each release milestone, and defer a polished public marketing site until the client API approaches Beta stability.
+Build a Gethen documentation and interactive-demo site with persistent sidebar navigation, live examples, and API material. Start with a small development-facing documentation playground, grow it with each release milestone, and defer a polished public marketing site until the client API approaches Beta stability.
 
 The site is part of product verification, not only promotion. It must help maintainers and users learn the public API, exercise completed features in a browser, observe emitted events, and detect packaging or integration regressions.
 
@@ -20,10 +20,9 @@ The site is part of product verification, not only promotion. It must help maint
 
 ## Design References
 
-- [AG Grid](https://www.ag-grid.com/) separates product demos, documentation, and API material while placing live grid behavior close to the feature explanation.
 - [Angular Material](https://material.angular.dev/) organizes component material around overview, API, styling, and examples.
 
-These references inform information architecture only. Gethen must use its own visual identity, content, code, and implementation.
+This reference informs information architecture only. Gethen must use its own visual identity, content, code, and implementation.
 
 ## Initial Site Structure
 

@@ -12,7 +12,6 @@ This research uses public HTML documentation and locally rendered Gethen demos. 
 | --- | --- | --- |
 | W3C WAI-ARIA Authoring Practices, Grid Pattern, https://www.w3.org/WAI/ARIA/apg/patterns/grid/ | Grid roles, headers, focus, selection, editing, and keyboard conventions | 2026-08-10 |
 | W3C, Web Content Accessibility Guidelines 2.2, https://www.w3.org/TR/WCAG22/ | Text/non-text contrast, focus visibility, target size, and reflow gates | 2026-08-10 |
-| AG Grid, Built-in Themes, https://www.ag-grid.com/javascript-data-grid/themes/ | Modern grid theme structure and theme-part comparison | 2026-08-10 |
 | Handsontable, Themes, https://handsontable.com/docs/javascript-data-grid/themes/ | Spreadsheet/data-analysis visual modes, density, and light/dark theme comparison | 2026-08-10 |
 | MUI X, Data Grid Styling, https://mui.com/x/react-data-grid/style/ | Header styling, state styling, and footer presentation comparison | 2026-08-10 |
 | Microsoft Fluent UI, Data Grid, https://learn.microsoft.com/en-us/fluent-ui/web-components/components/data-grid | Enterprise data-grid hierarchy and semantic comparison | 2026-08-10 |

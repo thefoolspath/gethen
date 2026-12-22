@@ -279,7 +279,7 @@ Avoid:
 
 - copying or closely imitating artwork, maps, typography, characters, symbols, book covers, film imagery, or publisher assets related to *The Left Hand of Darkness*;
 - implying endorsement by Ursula K. Le Guin's estate, publishers, or adaptations;
-- copying Microsoft Excel, AG Grid, Handsontable, Aspire, Angular, React, Rust, or other product identities;
+- copying Microsoft Excel, Handsontable, Aspire, Angular, React, Rust, or other product identities;
 - a Microsoft-Excel-like green `X`, spreadsheet-sheet icon, or generic table icon as the entire idea;
 - a literal eye as the default shortcut for “perspective,” unless transformed into a clearly original and data-specific concept;
 - a generic snowflake, mountain, planet, compass, database cylinder, cube, or neural-network sparkle with no Gethen-specific reasoning;
