@@ -1,8 +1,8 @@
 # Product Roadmap
 
-Last reviewed: 2026-09-11.
+Last reviewed: 2026-12-22.
 
-Status: Local `0.0.0-alpha.2` and `0.0.0-alpha.3` release candidates are implemented and verified; the Alpha 4 engine bake-off selected TypeScript Worker at the accepted 500,000-row fallback capacity. No package is published. Manual NVDA/Chrome validation is optional during alpha and remains mandatory before Beta/1.0. The accepted client-first plan through local 1.0 is active.
+Status: Alpha 5 Read-only Grid Table is in implementation, with its release gate still open; package metadata remains `0.0.0-alpha.3`. Local Alpha 2 and Alpha 3 release candidates are verified, and the Alpha 4 engine bake-off selected TypeScript Worker at the accepted 500,000-row fallback capacity. No package is published. Manual NVDA/Chrome validation is optional during alpha and remains mandatory before Beta/1.0. The accepted client-first plan through local 1.0 is active.
 
 ## Roadmap Principles
 
@@ -24,7 +24,8 @@ Status: Local `0.0.0-alpha.2` and `0.0.0-alpha.3` release candidates are impleme
 | `0.0.0-alpha.5` | Read-only Grid Table | Existing grid in read-only mode, lightweight preset, pointer and keyboard column reordering, stable multi-sort, configurable header-menu or filter-row filtering | Read-only mutation boundaries, layout persistence, typed query parity, accessibility, handler/disposal evidence, editable/read-only performance comparison |
 | `0.0.0-alpha.6` | Gethen Formula Engine | Per-cell and computed-column formulas, structured references, typed AST/dependency graph, safe functions, incremental worker recalculation, formula bar/editor | Parsing/cycle/invalidation/property tests, cancellation/progress, graph memory and full reference-workload evidence; no Excel-compatibility claim |
 | `0.0.0-alpha.7` | Pivot and field builder | Typed pivot definition, stable generated rows/columns, readonly virtualized results, developer API, drag-and-drop and keyboard field builder, cardinality limits | Golden fixtures, shaping parity, dynamic-column layout/accessibility, low/medium/high-cardinality responsiveness and memory |
-| `0.1.0-beta.1` | Client feature complete and API hardening | Freeze Core, Angular, Grid Table, Formula, Pivot, portable data-operation descriptors, and extension lifecycle; no server runtime scope | Full tests/benchmarks, package/license/bundle/SSR checks, memory disposal, current stable Chrome/Edge and manual NVDA/Chrome gates |
+| `0.0.0-alpha.8` | Grid controls and Charts | Columns Tool Panel with group/pivot/aggregate controls, extensible context/grid menus, opt-in client pagination, source-order row dragging with host persistence, and an optional Charts package for linked/unlinked range and pivot charts plus sparklines | Contract/state round-trips, keyboard/read-only/browser coverage, chart dependency license and bundle review, scroll/interaction/memory measurements, package boundary checks |
+| `0.1.0-beta.1` | Client feature complete and API hardening | Freeze Core, Angular, Grid Table, Formula, Pivot, Alpha 8 grid controls and Charts, portable data-operation descriptors, and extension lifecycle; no server runtime scope | Full tests/benchmarks, package/license/bundle/SSR checks, memory disposal, current stable Chrome/Edge and manual NVDA/Chrome gates |
 | Client `1.0.0` | Stable client-side release candidate | Every scoped client feature usable and documented, Semantic Versioning and deprecation policy, and inspected npm artifacts; publishing requires a separate decision | 1M x 50 reference workload or accepted 500K fallback, regression thresholds, long-running stability and all client release blockers satisfied |
 | `2.0` workstream | Server-side parity and backend integration | Server DataSource and wire protocol; range/paging, sort, filter, group, aggregate, formula, pivot, update and row-transaction parity; separately versioned C# project/solution area in this repo | Dedicated protocol, security, cache, concurrency, provider, SQL-shape, cancellation and backend performance plan |
 
@@ -32,7 +33,7 @@ Status: Local `0.0.0-alpha.2` and `0.0.0-alpha.3` release candidates are impleme
 
 The local `0.0.0-alpha.2` release candidate was completed on 2026-08-10. It includes hidden rendered columns, alignment, application-owned column/row/cell classes, text-only formatters, theme tokens, rectangular range selection, explicit DTO mapping with hidden stable keys, headless row transactions, opt-in all-or-nothing direct clipboard paste, validation primitives, host-dialog preparation, and Angular adapter passthrough. Preliminary repeat-iteration JavaScript and Chromium render-timing baselines exist. Renderer-owned row/paste-dialog controls and a second adapter are deliberately omitted; cross-hardware/full-frame-trace evidence remains required before external performance claims.
 
-Alpha 3 and Alpha 4 details are recorded in [../plans/completed/0004-alpha-3-onward-execution-plan.md](../plans/completed/0004-alpha-3-onward-execution-plan.md). The accepted Alpha 5 onward sequence follows [../plans/active/0006-client-first-1.0-server-2.0-roadmap.md](../plans/active/0006-client-first-1.0-server-2.0-roadmap.md), and current Alpha 5 execution is tracked in [../plans/active/0009-alpha-5-read-only-grid-table.md](../plans/active/0009-alpha-5-read-only-grid-table.md). Versions are completed sequentially. Features inside the stable scope may not be relabeled as prototypes or deferred merely to pass a release gate.
+Alpha 3 and Alpha 4 details are recorded in [../plans/completed/0004-alpha-3-onward-execution-plan.md](../plans/completed/0004-alpha-3-onward-execution-plan.md). The accepted Alpha 5 onward sequence follows [../plans/active/0006-client-first-1.0-server-2.0-roadmap.md](../plans/active/0006-client-first-1.0-server-2.0-roadmap.md), current Alpha 5 execution is tracked in [../plans/active/0009-alpha-5-read-only-grid-table.md](../plans/active/0009-alpha-5-read-only-grid-table.md), and accepted Alpha 8 scope is detailed in [../plans/active/0010-alpha-8-grid-controls-and-charts.md](../plans/active/0010-alpha-8-grid-controls-and-charts.md). Versions are completed sequentially. Features inside the stable scope may not be relabeled as prototypes or deferred merely to pass a release gate.
 
 The completed Alpha 4 grid-shell closure is recorded in [../plans/completed/0005-grid-shell-visual-ux-research-and-implementation.md](../plans/completed/0005-grid-shell-visual-ux-research-and-implementation.md). It corrected missing previously accepted header/accessibility behavior and added CR-20260811-001/002 before Grid Table, formula, and pivot UI build on the shell. Server loading, error, retry, and known/unknown total semantics move to 2.0.
 
@@ -43,7 +44,7 @@ The Alpha 4 engine bake-off is complete. The 1,000,000-row workload completed bu
 - Alpha 2 is closed. Start Alpha 3 only after its implementation and roadmap documentation commits are separated.
 - Each later alpha must preserve stable row/column identity, SSR-safe imports, virtualization correctness, keyboard operation, and untrusted-input boundaries.
 - Manual NVDA/Chrome validation is not an individual alpha exit gate. Open screen-reader evidence must be reported truthfully and completed before Beta/1.0.
-- Grid Table, formula, and pivot capabilities are mandatory before beta; their semantics, memory behavior, accessibility, and security gates must pass before they can be called complete.
+- Grid Table, formula, pivot, and Alpha 8 grid controls/Charts are mandatory before beta; their semantics, memory behavior, accessibility, and security gates must pass before they can be called complete.
 - A conditional feature may be deferred without blocking a release only when the reason, downstream impact, replacement milestone, and documentation updates are recorded.
 - Beta freezes new feature scope. `1.0.0` requires compatibility, security, accessibility, performance, packaging, and release-process evidence rather than additional feature breadth.
 
@@ -149,8 +150,9 @@ Decision rule:
 | Read-only Grid Table | Required for `alpha.5` | Reuse the existing grid; add a preset, column drag/keyboard movement, stable sort, and configurable menu/row filtering. |
 | Formula engine | Required for `alpha.6` | Implement the bounded Gethen grammar and worker lifecycle; do not claim Excel compatibility. |
 | Pivot engine and field builder | Required for `alpha.7` | Reuse Alpha 4 grouping/aggregation, keep output readonly by default, and provide pointer plus keyboard configuration paths. |
+| Grid controls and Charts | Required for `alpha.8` | Reuse Alpha 7 pivot state; add an optional Charts package and the controls in [the Alpha 8 plan](../plans/active/0010-alpha-8-grid-controls-and-charts.md). |
 | Grid shell and default visual UX | Required Alpha 4 closure before Alpha 5 | Complete headers, row numbers, pinned summaries, client status, accessibility corrections, modern-enterprise defaults, and host customization without a runtime design-system dependency. |
-| Collaboration/comments/charts/XLSX import-export | Out of early alpha | Revisit after core grid stability. |
+| Collaboration/comments/CSV and XLSX import-export | Out of early alpha | Charts move into Alpha 8; export and the other deferred areas are not part of that milestone. |
 
 ## Benchmark Report Requirements
 

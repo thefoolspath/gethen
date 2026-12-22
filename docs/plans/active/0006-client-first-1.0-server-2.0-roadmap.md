@@ -1,6 +1,6 @@
 # Client-First 1.0 And Server-Side 2.0 Roadmap
 
-Last reviewed: 2026-09-11.
+Last reviewed: 2026-12-22.
 
 Status: Accepted sequencing and scope amendment. This plan supersedes the Alpha 5 onward sequencing and server-before-1.0 scope in [0004-alpha-3-onward-execution-plan.md](../completed/0004-alpha-3-onward-execution-plan.md). It does not change the implemented status of any version.
 
@@ -15,12 +15,14 @@ Complete Gethen as a production-quality client-side grid through `1.0.0` before 
 3. Implement `0.0.0-alpha.5` as the read-only Grid Table milestone.
 4. Implement the Gethen Formula Engine as `0.0.0-alpha.6`.
 5. Implement Pivot and the field builder as `0.0.0-alpha.7`.
-6. Enter client-side beta hardening, then produce the client-side `1.0.0` release candidate.
-7. Plan and implement Server DataSource, the server wire protocol, and C# backend integration as the `2.0` workstream.
+6. Implement the Grid controls and optional Charts package as `0.0.0-alpha.8`.
+7. Enter client-side beta hardening, then produce the client-side `1.0.0` release candidate.
+8. Plan and implement Server DataSource, the server wire protocol, and C# backend integration as the `2.0` workstream.
 
 No Protocol v2 server transport, Server DataSource, ASP.NET Core, LINQ, EF Core, SQL-provider integration, or NuGet artifact is required for client-side `1.0.0`.
 
 Alpha 5 implementation is now tracked by [0009-alpha-5-read-only-grid-table.md](0009-alpha-5-read-only-grid-table.md).
+The accepted Alpha 8 scope and exit gates are tracked by [0010-alpha-8-grid-controls-and-charts.md](0010-alpha-8-grid-controls-and-charts.md). Alpha 8 does not change the open Alpha 5 gate or start Alpha 6/7 implementation.
 
 ## Alpha 5 Read-Only Grid Table
 
@@ -32,6 +34,15 @@ Alpha 5 implementation is now tracked by [0009-alpha-5-read-only-grid-table.md](
 - Add header sorting with stable multi-sort and configurable filtering. Both a header-menu presentation and a filter-row presentation must be supported over the same query state.
 - Keep typed comparison, null placement, filter operators, and sort stability consistent with Alpha 4 shaping semantics.
 - Preserve ARIA header, sort, filter, focus, keyboard, frozen-pane, hidden-column, and virtualized-row behavior.
+
+## Alpha 8 Grid Controls And Charts
+
+- Add a Columns Tool Panel for visibility, order, pinning, grouping, pivoting, and aggregation. Reuse the Alpha 7 field-builder definition rather than creating a competing pivot state.
+- Add context and grid menus with built-in actions and a typed extension API for application actions. Keep keyboard operation and read-only boundaries intact.
+- Add opt-in client pagination. Keep continuous scrolling as the default and server paging in 2.0.
+- Add row dragging only in the unshaped, unpaginated source-order view. Emit stable row IDs so the host can save and restore the new order.
+- Add an optional Charts package for user-created range and pivot charts, linked updates, unlink-to-snapshot, host-persisted chart state, and line/area/bar sparklines. The first chart set is column, bar, line, area, and pie.
+- Keep CSV/XLSX export outside Alpha 8. Review any Charts runtime dependency for license, size, and performance before adoption.
 
 ## Client Contracts Prepared For 2.0
 
@@ -54,6 +65,7 @@ Alpha 5 implementation is now tracked by [0009-alpha-5-read-only-grid-table.md](
 - Manual NVDA/Chrome is optional for individual alpha milestones but remains a mandatory Beta/1.0 accessibility release gate. Current open manual evidence must continue to be reported truthfully, and no screen-reader or WCAG compliance claim may be made before it passes.
 - Chrome and Edge remain release-blocking through client-side 1.0; other browser commitments remain unchanged.
 - Performance-sensitive milestones retain the accepted 1,000,000-row target and documented 500,000-row fallback.
+- Alpha 8 controls and Charts must pass their contract, browser, accessibility, package, and performance gates before beta hardening.
 - Alpha packages are not published. Before beta, the maintainer will approve a separate publishing decision; this plan neither authorizes nor requires npm publishing.
 - Until implementation begins, this amendment changes documentation only: no source, tests, package versions, build configuration, or backend projects are changed.
 
